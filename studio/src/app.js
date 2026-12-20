@@ -16,7 +16,7 @@ const weekday = (o) => dateOf(o).toLocaleDateString("en-US", { weekday: "short",
 
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { scheme: B.defaultTheme, ...s }; } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { scheme: B.defaultTheme, content: structuredClone(SEED.content), ...s }; } catch {}
   return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null, scheme: B.defaultTheme };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
@@ -44,9 +44,18 @@ const ICON = {
   menu: "M3 6h18M3 12h18M3 18h18",
   search: "M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM16 16l5 5",
   close: "M5 5l14 14M19 5L5 19",
+  studio: "M4 11l8-6 8 6M6 10v10h12V10M10 20v-5h4v5",
+  brain: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.5 6.5c4 2 9 2 13 0M5.5 17.5c4-2 9-2 13 0",
+  insights: "M3 17l5-5 4 3 8-9M15 6h5v5",
+  calendar: "M4 6h16v14H4zM4 10h16M9 3v5M15 3v5",
+  scripts: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5",
+  edit: "M3 7h18v10H3zM3 12h18M8 7v10M14 9v6",
+  footage: "M3 7h6l2 2h10v10H3zM7 14h10",
+  trials: "M5 4v16M5 5h11l-2 4 2 4H5",
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-const NAV = ["overview", "pipeline", "contacts", "tasks", "forms", "reports", "settings", "components"];
+const NAV_GROUPS = [["crm", ["overview", "pipeline", "contacts", "tasks", "forms", "reports"]], ["content", ["studio", "brain", "insights", "calendar", "scripts", "edit", "footage", "trials"]], ["", ["settings", "components"]]];
+const NAV = NAV_GROUPS.flatMap(([, k]) => k);
 
 const ui = {
   btn: (label, o = {}) => `<button class="btn ${o.kind ? "btn-" + o.kind : ""} ${o.sm ? "btn-sm" : ""}" ${o.act ? `data-act="${o.act}"` : ""} ${o.arg != null ? `data-arg="${esc(o.arg)}"` : ""} ${o.disabled ? "disabled" : ""} type="${o.type || "button"}">${esc(label)}</button>`,
@@ -221,8 +230,57 @@ R.components = () => {
   </div>`;
 };
 
+const K = () => S.content;
+const brainPct = () => { const all = K().brain.flatMap((s) => s.items); return all.filter((i) => i[1]).length / all.length; };
+const brainText = () => K().brain.map((s) => `${s.label}:\n${s.items.map(([l, v]) => `- ${l}: ${v || "TBC"}`).join("\n")}`).join("\n") + (K().notes.length ? "\nNotes:\n" + K().notes.map((n) => "- " + n.text).join("\n") : "");
+const promptFor = (screen, task) => `Use the ${B.agents[screen]} agent from .claude/agents. Read this brief first, then do the task. Mark anything you cannot know as TBC.\n\nBRIEF\n${brainText()}\n\nTASK\n${task}`;
+const copyText = (txt, msg) => (navigator.clipboard?.writeText(txt) ?? Promise.reject()).then(() => toast(msg), () => modal(`<div class="dialog" role="dialog" aria-modal="true" aria-label="Copy"><textarea class="input" rows="12" readonly>${esc(txt)}</textarea><div class="actions">${ui.btn("Close", { act: "close" })}</div></div>`));
+const script = (id) => K().scripts.find((x) => x.id === id);
+const scriptCard = (x) => `<a class="card script" href="#/scripts/${x.id}"><span class="label">${esc(x.status)} · ${fmtDay(x.day)}</span><h3>${esc(x.title)}</h3><p class="muted">${esc(x.hook)}</p></a>`;
+const fmtK = (n) => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n);
+const secs = (n) => `0:${String(n).padStart(2, "0")}`;
+
+R.studio = () => { const up = K().calendar.filter((k) => k.day >= 0).sort((a, b) => a.day - b.day); return page("studio", `<p class="lead">Good ${["morning", "afternoon", "evening"][Math.min(2, Math.max(0, Math.floor((new Date().getHours() - 6) / 6)))]}, ${esc(S.users[0].name.split(" ")[0])}.</p>
+  <form class="card idea" data-form="idea"><label class="field"><span>${esc(t("studio.ask"))}</span><textarea class="input" name="idea" rows="3" placeholder="${esc(t("studio.placeholder"))}"></textarea></label></form>
+  <div class="row quick">${[["Fill in your brain", "brain"], ["See what's working", "insights"], ["Plan the week", "calendar"], ["Sort footage", "footage"]].map(([l, r]) => `<a class="btn btn-sm" href="#/${r}">${esc(l)}</a>`).join("")}</div>
+  <div class="grid cols-even"><section><h2>Recent scripts</h2><div class="scripts">${K().scripts.slice(0, 3).map(scriptCard).join("")}</div></section>
+  <section class="card"><h2>Coming up</h2><div class="dial-row">${ui.dial(brainPct(), 96, "Brain complete")}<div><p>Brain complete</p><a href="#/brain">Teach it more</a></div></div><ul class="plain list">${up.map((k) => `<li><span>${esc(k.title)}</span><small class="muted">${esc(k.format)} · ${fmtDay(k.day)}</small></li>`).join("") || `<li class="muted">Nothing planned</li>`}</ul></section></div>`, [t("studio.cta"), "idea-go"]); };
+
+R.brain = () => page("brain", `<p class="lead">${esc(t("brain.lead"))}</p><div class="grid brain-grid"><section class="card brain-dial">${ui.dial(brainPct(), 140, "Brain complete")}<p>Brain complete</p><p class="muted">Tap a line to teach it. Empty lines go to Claude as TBC.</p>${ui.btn("Copy brain for Claude", { sm: true, act: "copy-brain" })}</section>
+  <div class="grid cols-even">${K().brain.map((s, si) => `<section class="card"><h2>${esc(s.label)} <span class="num muted">${s.items.filter((i) => i[1]).length}/${s.items.length}</span></h2><ul class="plain list">${s.items.map(([l, v], ii) => `<li><button class="row-btn" data-act="brain-edit" data-arg="${si}.${ii}"><span>${esc(l)}</span><small class="${v ? "" : "muted"}">${esc(v || "Add this")}</small></button></li>`).join("")}</ul></section>`).join("")}</div></div>
+  <form class="card" data-form="brain-note" style="margin-top:16px"><label class="field"><span>Quick note</span><textarea class="input" name="text" rows="2" placeholder="${esc(t("brain.placeholder"))}"></textarea></label><ul class="plain list">${K().notes.map((n) => `<li><span>${esc(n.text)}</span><small class="muted">${fmtDay(n.day)}</small></li>`).join("")}</ul></form>`, [t("brain.cta"), "brain-save"]);
+
+R.insights = () => { const st = K().stats, col = (v) => `<section class="card"><h2>${esc(t("insights." + v))}</h2><ul class="plain list">${K().posts.filter((p) => p.verdict === v).map((p) => `<li><span>${esc(p.title)}</span><small class="muted num">${fmtK(p.views)} views · ${fmtK(p.saves)} saves · ${p.follows} follows</small></li>`).join("") || `<li class="muted">None yet</li>`}</ul></section>`;
+  return page("insights", `<div class="grid kpis">${ui.kpi("Views, last 14 days", st.views.reduce((a, b) => a + b, 0) * 1000, "n", st.views, true)}${ui.kpi("Followers", st.followers.at(-1), "n", st.followers)}${ui.kpi("Posts", st.posts, "n", st.views.map((v, i) => i))}${ui.kpi("Saves", st.saves, "n", st.views.slice().reverse())}</div>
+  <p class="muted">Sample numbers. Connect an account to replace them (TBC).</p><div class="grid cols-3">${["again", "hook", "never"].map(col).join("")}</div>`, [t("insights.cta"), "copy-review"]); };
+
+R.calendar = () => { const first = new Date(today.getFullYear(), today.getMonth(), 1), n = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), lead = (first.getDay() + 6) % 7, off0 = Math.round((first - today) / DAY);
+  const cells = Array.from({ length: n }, (_, i) => { const o = off0 + i, posts = K().calendar.filter((k) => k.day === o); return `<div class="day ${posts.length ? "has" : ""} ${o === 0 ? "today" : ""}" data-day="${o}" aria-label="${esc(dateOf(o).toDateString())}"><span class="d">${dateOf(o).getDate()}<span class="wd"> ${dateOf(o).toLocaleDateString("en-US", { weekday: "short" })}</span></span>${posts.map((k) => `<button class="post" draggable="true" data-post="${k.id}" data-act="post-move" data-arg="${k.id}"><b>${esc(k.format)}</b>${esc(k.title)}</button>`).join("")}</div>`; });
+  return page("calendar", `<p class="muted" style="margin:-12px 0 16px">${esc(today.toLocaleDateString("en-US", { month: "long", year: "numeric" }))}. Drag a post to another day, or tap it to move it.</p><div class="cal"><div class="dow">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((x) => `<span>${x}</span>`).join("")}</div>${'<div class="pad"></div>'.repeat(lead)}${cells.join("")}</div>`, [t("calendar.cta"), "post-add"]); };
+
+R.scripts = (id) => { const x = script(id);
+  if (!x) return page("scripts", `<div class="scripts wide">${K().scripts.map(scriptCard).join("")}</div>`, [t("scripts.new"), "script-new"]);
+  return page("scripts", `<a class="back" href="#/scripts">All scripts</a><article class="card doc-card"><span class="label">${esc(x.status)} · ${fmtDay(x.day)}</span><h2>${esc(x.title)}</h2><p class="hook">${esc(x.hook)}</p><ol class="beats">${x.body.map((b) => `<li>${esc(b)}</li>`).join("")}</ol><div class="row">${ui.btn("Copy prompt for Claude", { sm: true, act: "copy-script", arg: x.id })}${ui.btn("Send to edit room", { sm: true, kind: "ghost", act: "to-edit", arg: x.id })}</div></article>`, [t("scripts.cta"), "carousel:" + x.id]); };
+
+R.edit = () => { const e = K().edit, x = script(e.scriptId), st = K().styles.find((s) => s.id === e.styleId);
+  return page("edit", `<div class="grid cols-even"><section class="card"><span class="label">${e.approved ? "Approved" : "In review"} · ${e.cuts} cuts · ${secs(e.length)}</span><h2>${esc(x?.title || "No script")}</h2>
+  <div class="clipview" aria-hidden="true">${ui.dial(e.approved ? 1 : 0.6, 64)}</div>
+  <div class="tl" role="list" aria-label="Notes on the timeline">${e.notes.map((n) => `<span class="mark" role="listitem" style="left:${(n.t / e.length) * 100}%" title="${esc(n.text)}">${secs(n.t)}</span>`).join("")}</div>
+  <ul class="plain list">${e.notes.map((n) => `<li><span>${esc(n.text)}</span><small class="num muted">${secs(n.t)}</small></li>`).join("")}</ul>
+  <form class="note-form" data-form="edit-note"><input class="input" name="t" type="number" min="0" max="${e.length}" placeholder="12" aria-label="Second"><input class="input" name="text" placeholder="Zoom on the logo here" aria-label="Note" required>${ui.btn("Add note", { sm: true, type: "submit" })}</form></section>
+  <section class="card"><h2>${esc(t("edit.styles"))}</h2><ul class="plain list">${K().styles.map((s) => `<li class="style"><label class="row-btn"><input type="radio" name="style" value="${s.id}" data-change="style" ${s.id === e.styleId ? "checked" : ""}><span><b>${esc(s.name)}</b><small class="muted">${esc(s.source)}</small><small>${s.notes.map(esc).join(" · ")}</small></span></label></li>`).join("")}</ul>
+  <form class="note-form" data-form="style-learn"><input class="input" name="url" type="url" placeholder="${esc(t("edit.learnPlaceholder"))}" aria-label="${esc(t("edit.learn"))}" required>${ui.btn("Learn style", { sm: true, type: "submit" })}</form><p class="muted">Style learning needs a video model. Here it saves the link with notes marked TBC.</p></section></div>`, e.approved ? null : [t("edit.cta"), "edit-approve"]); };
+
+R.footage = () => { const f = footF || "", cl = K().clips.filter((c) => !f || c.folder === f);
+  return page("footage", `<div class="chips" role="group" aria-label="Folders"><button class="chip" data-act="folder" data-arg="" aria-pressed="${!f}">All ${K().clips.length}</button>${K().folders.map((x) => `<button class="chip" data-act="folder" data-arg="${esc(x)}" aria-pressed="${f === x}">${esc(x)} ${K().clips.filter((c) => c.folder === x).length}</button>`).join("")}</div>
+  <div class="clips">${cl.map((c) => `<figure class="card clip"><div class="still" aria-hidden="true"><span class="num">${secs(c.secs)}</span></div><figcaption>${esc(c.name)}</figcaption>${ui.select("", "folder", K().folders, c.folder, { act: "clip-folder", arg: c.id, aria: "Folder for " + c.name })}</figure>`).join("") || ui.empty("No clips in this folder", "Move a clip here with its folder menu.")}</div>`, [t("footage.cta"), "footage-sort"]); };
+
+R.trials = () => page("trials", `<p class="lead">${esc(t("trials.lead"))}</p>${K().trials.map((tr) => `<section class="card"><h2>${esc(tr.video)}</h2><ul class="plain list hooks">${tr.hooks.map(([h, s], i) => `<li><span><small class="label">Hook ${"ABC"[i]}</small>${esc(h)}</span>${s === "approved" ? ui.tag("Approved", true) : ui.btn("Approve", { sm: true, act: "hook-yes", arg: tr.id + "." + i })}</li>`).join("")}</ul></section>`).join("") || ui.empty("No trial reels yet", "Approve an edit and it gets 3 hooks here.")}`, K().trials.some((tr) => tr.hooks.some((h) => h[1] === "ready")) ? [t("trials.cta"), "hooks-all"] : null);
+
+let footF = "";
+
 function shell() {
-  document.body.innerHTML = `<div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span>${esc(B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
+  document.body.innerHTML = `<div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span>${esc(B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV_GROUPS.map(([g, ks]) => `${g ? `<span class="nav-group">${esc(t("nav.group." + g))}</span>` : `<span class="nav-group" aria-hidden="true"></span>`}${ks.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
 }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, "").split("/");
@@ -258,6 +316,12 @@ function bindDrag(root) {
     lane.addEventListener("dragover", (e) => { e.preventDefault(); lane.classList.add("over"); });
     lane.addEventListener("dragleave", () => lane.classList.remove("over"));
     lane.addEventListener("drop", (e) => { e.preventDefault(); lane.classList.remove("over"); moveDeal(e.dataTransfer.getData("text/plain"), lane.dataset.lane); });
+  });
+  $$(".post[draggable]", root).forEach((el) => el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/post", el.dataset.post)));
+  $$(".day", root).forEach((day) => {
+    day.addEventListener("dragover", (e) => { if (e.dataTransfer.types.includes("text/post")) { e.preventDefault(); day.classList.add("over"); } });
+    day.addEventListener("dragleave", () => day.classList.remove("over"));
+    day.addEventListener("drop", (e) => { e.preventDefault(); day.classList.remove("over"); const k = K().calendar.find((x) => x.id === e.dataTransfer.getData("text/post")); if (!k) return; k.day = +day.dataset.day; save(); rerender(); toast("Post moved to " + fmtDay(k.day)); });
   });
 }
 
@@ -328,11 +392,30 @@ function act(name, arg, el) {
     "stage-add": () => { S.stages.splice(S.stages.length - 1, 0, { id: uid("s"), name: "New stage", next: "Move forward" }); save(); rerender(); },
     "stage-del": () => { const i = +arg, gone = S.stages[i], to = S.stages[i ? i - 1 : 1]; S.deals.forEach((d) => { if (d.stage === gone.id) d.stage = to.id; }); S.stages.splice(i, 1); save(); rerender(); toast(`${gone.name} removed. Its cards moved to ${to.name}`); },
     reset: () => { localStorage.removeItem(KEY); S = load(); applyTheme(); rerender(); toast("Sample data reset"); },
+    "copy-slides": () => { const x = script(arg); copyText([x.hook, ...x.body].map((s, i) => `Slide ${i + 1}: ${s}`).join("\n"), "Slides copied"); },
     "demo-modal": () => modal(`<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dm-t"><h2 id="dm-t">Modal</h2><p class="muted">One task per modal. Esc or Cancel closes it.</p><div class="actions">${ui.btn("Cancel", { kind: "ghost", act: "close" })}${ui.btn("Done", { act: "close" })}</div></div>`),
     "demo-toast": () => toast("Saved"),
+    "idea-go": () => { const v = $("[name=idea]")?.value.trim(); if (!v) { $("[name=idea]")?.focus(); toast("Type an idea first"); return; } const x = { id: uid("s"), title: v.slice(0, 60), hook: "Hook TBC. Copy the prompt and let Claude write it.", body: ["Beat 1 TBC", "Beat 2 TBC", "Beat 3 TBC"], status: "draft", day: 0 }; K().scripts.unshift(x); save(); location.hash = "#/scripts/" + x.id; toast("Draft made. Copy the prompt to write it with Claude"); },
+    "brain-edit": () => { const [si, ii] = arg.split(".").map(Number), [l, v] = K().brain[si].items[ii]; formDialog(l, "brain-item", `<input type="hidden" name="at" value="${arg}"><label class="field"><span>${esc(l)}</span><textarea class="input" name="v" rows="3">${esc(v)}</textarea></label>`, "Save"); },
+    "brain-save": () => { const f = $("[data-form=brain-note]"); if (f) submit("brain-note", f); },
+    "copy-brain": () => copyText(brainText(), "Brain copied"),
+    "copy-review": () => copyText(promptFor("insights", "Review these posts. Say what to make again, what needs a new hook and what to stop.\n" + K().posts.map((p) => `- ${p.title}: ${p.views} views, ${p.saves} saves, ${p.follows} follows`).join("\n")), "Review prompt copied"),
+    "copy-script": () => { const x = script(arg); copyText(promptFor("scripts", `Write a 30 second Reel script in my voice.\nTitle: ${x.title}\nCurrent hook: ${x.hook}\nBeats: ${x.body.join("; ")}`), "Script prompt copied"); },
+    "to-edit": () => { K().edit = { ...K().edit, scriptId: arg, notes: [], approved: false }; save(); location.hash = "#/edit"; },
+    "post-add": () => formDialog("Add post", "post", `${ui.input("Title", { name: "title", placeholder: "Client Q&A, part 2", required: true })}${ui.select("Format", "format", ["Reel", "Carousel", "Story", "Post"], "Reel")}${ui.select("Day", "day", dayOpts(), "1")}`, "Add post"),
+    "post-move": () => { const k = K().calendar.find((x) => x.id === arg); formDialog("Move " + k.title, "post-move", `<input type="hidden" name="id" value="${k.id}">${ui.select("Day", "day", dayOpts(), String(k.day))}`, "Move post"); },
+    "edit-approve": () => { const e = K().edit, x = script(e.scriptId); e.approved = true; K().trials.unshift({ id: uid("tr"), video: x?.title || "Approved edit", hooks: [[x?.hook || "Hook A TBC", "ready"], ["Hook B TBC. Ask the hook-writer agent.", "ready"], ["Hook C TBC. Ask the hook-writer agent.", "ready"]] }); save(); location.hash = "#/trials"; toast("Approved. 3 trial hooks are waiting for your yes"); },
+    "script-new": () => { location.hash = "#/studio"; setTimeout(() => $("[name=idea]")?.focus(), 0); },
+    folder: () => { footF = arg || ""; rerender(); },
+    "footage-sort": () => { const rules = [[/take|intro|outro|retake/i, "Talking head"], [/close|wide|reveal|desk/i, "B-roll"], [/green|reaction/i, "Green screen"]]; let n = 0; K().clips.forEach((c) => { if (c.folder !== "Unsorted") return; const hit = rules.find(([re]) => re.test(c.name)); if (hit) { c.folder = hit[1]; n++; } }); save(); rerender(); toast(n ? `${n} clips sorted by name` : "Nothing left to sort"); },
+    "hook-yes": () => { const [id, i] = arg.split("."); K().trials.find((x) => x.id === id).hooks[+i][1] = "approved"; save(); rerender(); toast("Hook approved. Posting is TBC until an account is connected"); },
+    "hooks-all": () => { K().trials.forEach((tr) => tr.hooks.forEach((h) => { if (h[1] === "ready") h[1] = "approved"; })); save(); rerender(); toast("All ready hooks approved"); },
   };
+  if (name.startsWith("carousel:")) return carousel(name.slice(9));
   A[name]?.();
 }
+function dayOpts() { return Array.from({ length: 31 }, (_, i) => [String(i - 3), fmtDay(i - 3)]); }
+function carousel(id) { const x = script(id), slides = [x.hook, ...x.body, "Save this for later. Follow for more (TBC)"]; modal(`<div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="car-t"><h2 id="car-t">Carousel draft, ${slides.length} slides</h2><ol class="slides">${slides.map((s, i) => `<li><small class="num muted">${i + 1}/${slides.length}</small>${esc(s)}</li>`).join("")}</ol><div class="actions">${ui.btn("Close", { kind: "ghost", act: "close" })}${ui.btn("Copy slides", { act: "copy-slides", arg: id })}</div></div>`); }
 
 function change(name, arg, el) {
   const C = {
@@ -347,6 +430,8 @@ function change(name, arg, el) {
     "field-req": () => { S.formFields.find((f) => f.key === arg).required = el.checked; save(); rerender(); },
     "form-source": () => { formSource = el.value; rerender(); },
     theme: () => { S.theme = el.value || null; applyTheme(); save(); },
+    "clip-folder": () => { K().clips.find((c) => c.id === arg).folder = el.value; save(); rerender(); toast("Moved to " + el.value); },
+    style: () => { K().edit.styleId = el.value; save(); },
     scheme: () => { applyScheme(el.value); save(); rerender(); toast(`Theme: ${B.themes.find((x) => x.id === el.value).name}`); },
   };
   C[name]?.();
@@ -364,6 +449,13 @@ function submit(kind, form) {
   if (kind === "task") { S.tasks.push({ id: uid("t"), title: v.title, contactId: v.contactId, due: +v.due, done: false, ownerId: S.users[0].id }); save(); closeModal(); toast("Task added"); rerender(); }
   if (kind === "view") { const id = uid("v"); S.views.push({ id, name: v.name, f: { q: F.q, stage: F.stage, tag: F.tag, source: F.source } }); F.view = id; save(); closeModal(); toast("View saved"); rerender(); }
   if (kind === "note") { S.notes.unshift({ contactId: form.dataset.arg, text: v.text, day: 0 }); S.activities.push({ contactId: form.dataset.arg, type: "NOTE", text: v.text, day: 0 }); save(); toast("Note saved"); rerender(); }
+  if (kind === "idea") return act("idea-go");
+  if (kind === "brain-item") { const [si, ii] = v.at.split(".").map(Number); K().brain[si].items[ii][1] = v.v.trim(); save(); closeModal(); rerender(); toast("Brain updated"); }
+  if (kind === "brain-note") { if (!v.text?.trim()) { $("[name=text]", form)?.focus(); toast("Type a note first"); return; } K().notes.unshift({ text: v.text.trim(), day: 0 }); save(); rerender(); toast("Saved to brain"); }
+  if (kind === "post") { K().calendar.push({ id: uid("k"), title: v.title, format: v.format, day: +v.day }); save(); closeModal(); rerender(); toast("Post added"); }
+  if (kind === "post-move") { K().calendar.find((x) => x.id === v.id).day = +v.day; save(); closeModal(); rerender(); toast("Post moved to " + fmtDay(+v.day)); }
+  if (kind === "edit-note") { const e = K().edit; e.notes.push({ t: Math.min(e.length, Math.max(0, +v.t || 0)), text: v.text }); e.notes.sort((a, b) => a.t - b.t); save(); rerender(); toast("Note added"); }
+  if (kind === "style-learn") { K().styles.push({ id: uid("st"), name: "Learned style " + (K().styles.length + 1), source: v.url, notes: ["Cuts TBC", "Captions TBC", "Music TBC"] }); save(); rerender(); toast("Link saved. Style notes are TBC"); }
   if (kind === "lead") {
     let bad = null;
     $$("[required]", form).forEach((i) => { const ok = i.type === "email" ? /^\S+@\S+\.\S+$/.test(i.value) : i.value.trim(); i.setAttribute("aria-invalid", !ok); if (!ok && !bad) bad = i; });
