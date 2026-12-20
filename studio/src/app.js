@@ -16,8 +16,8 @@ const weekday = (o) => dateOf(o).toLocaleDateString("en-US", { weekday: "short",
 
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY) ?? (B.legacyKeys ?? []).map((k) => localStorage.getItem(k)).find(Boolean)); if (s && s.v === 1) return { scheme: B.defaultTheme, content: structuredClone(SEED.content), ...s }; } catch {}
-  return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null, scheme: B.defaultTheme };
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? (B.legacyKeys ?? []).map((k) => localStorage.getItem(k)).find(Boolean)); if (s && s.v === 1) return { content: structuredClone(SEED.content), ...s, ...(s.base === B.defaultTheme ? {} : { scheme: B.defaultTheme, base: B.defaultTheme }) }; } catch {}
+  return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null, scheme: B.defaultTheme, base: B.defaultTheme };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
@@ -482,32 +482,36 @@ function intro(again) {
   const flag = KEY + ":intro";
   if (RM.matches || $(".intro")) return;
   try { if (!again && sessionStorage.getItem(flag)) return; sessionStorage.setItem(flag, "1"); } catch {}
-  const W = 560, H = 420, TOTAL = 3300, HAND = 2500;
-  const gears = [{ x: 280, y: 190, r: 120, n: 16, box: 307, turn: 360, hub: true }, { x: 427.4, y: 86.8, r: 60, n: 8, box: 140, turn: -720 }, { x: 111.1, y: 287.5, r: 75, n: 10, box: 170, turn: -576 }];
+  const TOTAL = 3400, HAND = 2600, R = 124.7;
   const el = document.createElement("div");
   el.className = "intro";
-  el.innerHTML = `<div class="intro-bg"></div><div class="intro-stage" aria-hidden="true">${gears.map((g) => `<div style="left:${((g.x - g.box / 2) / W) * 100}%;top:${((g.y - g.box / 2) / H) * 100}%;width:${(g.box / W) * 100}%;height:${(g.box / H) * 100}%"><svg viewBox="${-g.box / 2} ${-g.box / 2} ${g.box} ${g.box}"><g><path pathLength="1" d="${gearPath(g.r + g.r / g.n / 1.6, g.n, (g.r / g.n) * 1.5)}"/>${g.hub ? `<circle r="48"/><path class="tick" d="M0 -48V-81"/><circle r="11.5"/>` : `<circle r="${g.r * 0.3}"/>`}</g></svg></div>`).join("")}</div><p class="intro-word" aria-hidden="true">${[...B.name].map((c) => `<span>${esc(c)}</span>`).join("")}</p><button class="btn btn-sm btn-ghost intro-skip">Skip intro</button>`;
+  el.innerHTML = `<div class="intro-bg"></div><div class="intro-stage" aria-hidden="true"><div class="intro-gear"><svg viewBox="-153.5 -153.5 307 307"><g class="intro-rot"><path class="ghost" d="${gearPath(R, 16, 11.25)}"/><path class="draw" d="${gearPath(R, 16, 11.25)}"/><path class="beam" d="${gearPath(R, 16, 11.25)}"/><circle class="hub" r="48"/><path class="tick" d="M0 -48V-81"/><circle class="dot" r="11.5"/></g><circle class="ripple" r="48"/><circle class="drop" r="5" cy="0"/></svg></div></div><p class="intro-word" aria-hidden="true">${[...B.name].map((c) => `<span>${esc(c)}</span>`).join("")}</p><button class="btn btn-sm btn-ghost intro-skip">Skip intro</button>`;
   document.body.append(el);
   document.body.classList.add("intro-on");
-  const runs = [], A = (node, kf, o) => { const a = node.animate(kf, { fill: "both", ...o }); runs.push(a); return a; };
-  const wraps = $$(".intro-stage>div", el), word = $(".intro-word", el);
-  wraps.forEach((w, i) => {
-    const g = gears[i], svg = $("svg", w);
-    A(svg, [{ transform: `rotate(${180 / g.n * (i ? 1 : 0)}deg)` }, { transform: `rotate(${g.turn + 180 / g.n * (i ? 1 : 0)}deg)` }], { duration: TOTAL, easing: "cubic-bezier(.25,.6,.35,1)" });
-    A($("path", svg), [{ strokeDasharray: 1, strokeDashoffset: 0.4 + i * 0.15 }, { strokeDasharray: 1, strokeDashoffset: 0 }], { duration: 900 + i * 150, easing: "cubic-bezier(.2,.7,.1,1)" });
-    $$("circle,.tick", svg).forEach((c) => A(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250 }));
-  });
-  $$("span", word).forEach((s, i) => A(s, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(.35em)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 520, delay: 450 + i * 55, easing: "cubic-bezier(.2,.7,.1,1)" }));
+  const runs = [], A = (node, kf, o) => { const a = node.animate(kf, { fill: "both", easing: "cubic-bezier(.2,.7,.1,1)", ...o }); runs.push(a); return a; };
+  const q = (s) => $(s, el), gear = q(".intro-gear"), draw = q(".draw"), beam = q(".beam"), L = draw.getTotalLength();
+  A(q(".intro-rot"), [{ transform: "rotate(-360deg)" }, { transform: "rotate(0deg)" }], { duration: TOTAL, easing: "cubic-bezier(.3,.55,.3,1)" });
+  A(q(".drop"), [{ transform: "translateY(-62vh)", opacity: 1 }, { transform: "translateY(0)", opacity: 1, offset: 0.92 }, { transform: "translateY(0) scale(0)", opacity: 0 }], { duration: 600, easing: "cubic-bezier(.55,0,.9,.4)" });
+  A(q(".ripple"), [{ transform: "scale(.4)", opacity: 0.9 }, { transform: "scale(3.2)", opacity: 0 }], { duration: 900, delay: 560, easing: "cubic-bezier(.1,.6,.2,1)" });
+  A(q(".hub"), [{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, delay: 560 });
+  A(q(".dot"), [{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 400, delay: 560 });
+  A(q(".tick"), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1500 });
+  A(draw, [{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 1000, delay: 620, easing: "cubic-bezier(.45,0,.2,1)" });
+  A(beam, [{ strokeDasharray: `${L * 0.1} ${L}`, strokeDashoffset: L * 0.1, opacity: 1 }, { strokeDasharray: `${L * 0.1} ${L}`, strokeDashoffset: -L * 0.9, opacity: 1, offset: 0.9 }, { strokeDasharray: `${L * 0.1} ${L}`, strokeDashoffset: -L, opacity: 0 }], { duration: 1000, delay: 620, easing: "cubic-bezier(.45,0,.2,1)" });
+  const spans = $$("span", q(".intro-word")), mid = (spans.length - 1) / 2;
+  spans.forEach((s, i) => A(s, [{ transform: `translateX(${(mid - i) * 0.9}em)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 800, delay: 1150, easing: "cubic-bezier(.16,1,.3,1)" }));
   let done = false;
   const finish = () => { if (done) return; done = true; clearTimeout(tHand); clearTimeout(tEnd); runs.forEach((a) => a.cancel()); el.remove(); document.body.classList.remove("intro-on"); removeEventListener("keydown", finish); };
   const tHand = setTimeout(() => {
     el.style.pointerEvents = "none";
-    const big = wraps[0], from = big.getBoundingClientRect(), to = $(".brand svg").getBoundingClientRect();
+    $$("path,circle", gear).forEach((n) => (n.style.vectorEffect = "non-scaling-stroke"));
+    const from = gear.getBoundingClientRect(), to = $(".brand svg").getBoundingClientRect();
     const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), k = to.width / from.width;
     const o = { duration: TOTAL - HAND, easing: "cubic-bezier(.65,0,.35,1)" };
-    A(big, [{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], o);
-    A($(".intro-bg", el), [{ opacity: 1 }, { opacity: 0 }], o);
-    [wraps[1], wraps[2], word, $(".intro-skip", el)].forEach((n) => A(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out" }));
+    A(gear, [{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: 1, offset: 0.75 }, { transform: `translate(${dx}px,${dy}px) scale(${k})`, opacity: 0 }], o);
+    A(q(".intro-bg"), [{ opacity: 1 }, { opacity: 0 }], o);
+    document.body.classList.remove("intro-on");
+    [q(".intro-word"), q(".intro-skip")].forEach((n) => A(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out" }));
   }, HAND);
   const tEnd = setTimeout(finish, TOTAL + 40);
   el.addEventListener("click", finish);

@@ -307,17 +307,23 @@ html[data-glass] .card,html[data-glass] .table-wrap,html[data-glass] .dialog{box
 html[data-glass] .slip{border-color:var(--edge)}
 html[data-glass] .lane{background:color-mix(in srgb,var(--surface) 70%,transparent)}
 
-.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*4);overflow:hidden;color:var(--ink);cursor:pointer}
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*6);overflow:hidden;color:var(--ink);cursor:pointer}
+html[data-glass] .intro{color:#fff}
 .intro-bg{position:absolute;inset:0;background:var(--backdrop)}
-.intro-stage{position:relative;width:min(560px,92vw);aspect-ratio:560/420}
-.intro-stage>div{position:absolute}
+.intro-stage{position:relative;width:min(307px,62vw);aspect-ratio:1}
+.intro-gear{position:absolute;inset:0}
 .intro-stage svg{display:block;width:100%;height:100%;overflow:visible}
-.intro-stage path,.intro-stage circle{fill:none;stroke:currentColor;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.intro-stage .tick{stroke:var(--action);stroke-width:1.5;stroke-linecap:round}
-.intro-word{position:relative;margin:0;font-size:clamp(26px,6vw,52px);font-weight:500;font-stretch:125%;letter-spacing:.04em;white-space:pre}
+.intro-stage path,.intro-stage circle{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.intro-stage .ghost{opacity:.18}
+.intro-stage .beam{stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 6px currentColor)}
+.intro-stage .tick{stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.intro-stage .drop,.intro-stage .dot{fill:currentColor;stroke:none}
+.intro-stage .hub,.intro-stage .dot,.intro-stage .ripple{transform-box:fill-box;transform-origin:center}
+.intro-word{position:relative;margin:0;font-size:clamp(28px,6.4vw,56px);font-weight:500;font-stretch:125%;letter-spacing:.06em;white-space:pre}
 .intro-word span{display:inline-block}
-.intro-skip{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);z-index:1}
+.intro-skip{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);z-index:1;color:inherit}
 .intro-on .brand svg{opacity:0}
+.brand svg{transition:opacity var(--t2) var(--ease)}
 html{--base-ink:var(--ink);--base-secondary:var(--secondary)}
 html[data-glass]:not([data-theme=dark]) .main{--ink:#fff;--muted:rgba(255,255,255,.9);--line:rgba(255,255,255,.3);--line-strong:rgba(255,255,255,.55);--secondary:rgba(255,255,255,.14);color:var(--ink)}
 html[data-glass]:not([data-theme=dark]) .main :is(.card,.table-wrap,.lane,.dialog,.day,.bulk,.well,.input,.select,.textarea){--ink:var(--base-ink);--muted:color-mix(in srgb,var(--base-ink) 78%,var(--bg));--line:color-mix(in srgb,var(--base-ink) 10%,transparent);--line-strong:color-mix(in srgb,var(--base-ink) 24%,transparent);--secondary:var(--base-secondary);color:var(--ink)}
