@@ -298,3 +298,30 @@ li.style label.row-btn span{gap:2px}
 li.style small{text-align:left;max-width:none}
 li.style input{margin-top:4px}
 @media (min-width:700px){.day .wd{display:none}}
+
+body{background:var(--backdrop);background-attachment:fixed}
+.brand span{letter-spacing:.06em;white-space:nowrap}
+html[data-glass] .side{backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border-color:var(--edge)}
+html[data-glass] .card,html[data-glass] .table-wrap,html[data-glass] .lane,html[data-glass] .dialog,html[data-glass] .day,html[data-glass] .menu-open .nav,html[data-glass] .cta-bar{backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border-color:var(--edge)}
+html[data-glass] .card,html[data-glass] .table-wrap,html[data-glass] .dialog{box-shadow:var(--hi),0 10px 30px -12px rgba(16,52,96,.18)}
+html[data-glass] .slip{border-color:var(--edge)}
+html[data-glass] .lane{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:calc(var(--u)*4);overflow:hidden;color:var(--ink);cursor:pointer}
+.intro-bg{position:absolute;inset:0;background:var(--backdrop)}
+.intro-stage{position:relative;width:min(560px,92vw);aspect-ratio:560/420}
+.intro-stage>div{position:absolute}
+.intro-stage svg{display:block;width:100%;height:100%;overflow:visible}
+.intro-stage path,.intro-stage circle{fill:none;stroke:currentColor;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.intro-stage .tick{stroke:var(--action);stroke-width:1.5;stroke-linecap:round}
+.intro-word{position:relative;margin:0;font-size:clamp(26px,6vw,52px);font-weight:500;font-stretch:125%;letter-spacing:.04em;white-space:pre}
+.intro-word span{display:inline-block}
+.intro-skip{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);z-index:1}
+.intro-on .brand svg{opacity:0}
+html{--base-ink:var(--ink);--base-secondary:var(--secondary)}
+html[data-glass]:not([data-theme=dark]) .main{--ink:#fff;--muted:rgba(255,255,255,.9);--line:rgba(255,255,255,.3);--line-strong:rgba(255,255,255,.55);--secondary:rgba(255,255,255,.14);color:var(--ink)}
+html[data-glass]:not([data-theme=dark]) .main :is(.card,.table-wrap,.lane,.dialog,.day,.bulk,.well,.input,.select,.textarea){--ink:var(--base-ink);--muted:color-mix(in srgb,var(--base-ink) 78%,var(--bg));--line:color-mix(in srgb,var(--base-ink) 10%,transparent);--line-strong:color-mix(in srgb,var(--base-ink) 24%,transparent);--secondary:var(--base-secondary);color:var(--ink)}
+html[data-glass]:not([data-theme=dark]) .main .err:not(:is(.card,.dialog,.well) .err){color:var(--ink);font-weight:600}
+html[data-glass]:not([data-theme=dark]) .main .chip[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--base-ink)}
+html[data-glass]:not([data-theme=dark]) .main .head .btn-primary{background:#fff;border-color:#fff;color:var(--action)}
+html[data-glass]:not([data-theme=dark]) .main .head .btn-primary:hover{background:color-mix(in srgb,#fff 88%,var(--action))}

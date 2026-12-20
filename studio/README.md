@@ -32,7 +32,7 @@ To check a colour before committing it, open Settings in the built page: action 
 | Settings | Brand preview, stages, custom fields, users and roles, integrations, reset sample data |
 | Components | Every component with its variants and states |
 
-Colour themes: 8 palettes in `brand.json` `themes` (Clinical, Harbor, Sage, Sandstone, Graphite, Blush, Ocean, Marigold). Each action colour passes AA with white text. Viewers switch in Settings, on the Components page, or with cmd-K ("Theme: Sage"); the choice is remembered and works in dark mode. Add or edit a theme by adding an entry with `id`, `name`, `bg`, `ground`, `ink`, `action`, `actionHover` and `sky`.
+Colour themes: 9 palettes in `brand.json` `themes` (Red glass, the default, then Clinical, Harbor, Sage, Sandstone, Graphite, Blush, Ocean, Marigold). Each action colour passes AA with white text. Viewers switch in Settings, on the Components page, or with cmd-K ("Theme: Sage"); the choice is remembered and works in dark mode. Add or edit a theme by adding an entry with `id`, `name`, `bg`, `ground`, `ink`, `action`, `actionHover` and `sky`.
 
 Also: command palette (Cmd or Ctrl + K), empty, loading and error states, dark mode, and a reduced-motion fallback for every animation.
 
