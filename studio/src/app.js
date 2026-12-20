@@ -16,7 +16,7 @@ const weekday = (o) => dateOf(o).toLocaleDateString("en-US", { weekday: "short",
 
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { scheme: B.defaultTheme, content: structuredClone(SEED.content), ...s }; } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? (B.legacyKeys ?? []).map((k) => localStorage.getItem(k)).find(Boolean)); if (s && s.v === 1) return { scheme: B.defaultTheme, content: structuredClone(SEED.content), ...s }; } catch {}
   return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null, scheme: B.defaultTheme };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
@@ -280,7 +280,7 @@ R.trials = () => page("trials", `<p class="lead">${esc(t("trials.lead"))}</p>${K
 let footF = "";
 
 function shell() {
-  document.body.innerHTML = `<div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span>${esc(B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV_GROUPS.map(([g, ks]) => `${g ? `<span class="nav-group">${esc(t("nav.group." + g))}</span>` : `<span class="nav-group" aria-hidden="true"></span>`}${ks.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
+  document.body.innerHTML = `<div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span aria-hidden="true">${esc(B.name)}</span><span class="sr">${esc(B.spoken ?? B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV_GROUPS.map(([g, ks]) => `${g ? `<span class="nav-group">${esc(t("nav.group." + g))}</span>` : `<span class="nav-group" aria-hidden="true"></span>`}${ks.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
 }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, "").split("/");
@@ -366,7 +366,7 @@ function drawCmdk() {
 }
 function runCmd(i) { const c = commands($("#cmdk-q").value)[i]; if (!c) return; closeModal(); c.run(); }
 
-function applyScheme(id) { S.scheme = B.themes.some((x) => x.id === id) ? id : B.defaultTheme; document.documentElement.dataset.scheme = S.scheme; document.documentElement.style.removeProperty("--action"); document.documentElement.style.removeProperty("--sky"); }
+function applyScheme(id) { S.scheme = B.themes.some((x) => x.id === id) ? id : B.defaultTheme; document.documentElement.dataset.scheme = S.scheme; document.documentElement.toggleAttribute("data-glass", !!B.themes.find((x) => x.id === S.scheme)?.glass); document.documentElement.style.removeProperty("--action"); document.documentElement.style.removeProperty("--sky"); }
 function applyTheme() { applyScheme(S.scheme); const dark = S.theme ? S.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = dark ? "dark" : "light"; }
 
 function csv() { const rows = [["Name", "Email", "Phone", "Stage", "Source", "Tags"], ...S.contacts.map((c) => [fullName(c), email(c), c.phone, stageOf(c.id).name, c.source, c.tags.join("; ")])]; return rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n"); }
@@ -473,8 +473,48 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $(".overlay")) { closeModal(); return; }
   if (e.target.id === "cmdk-q") { const n = commands(e.target.value).length; if (e.key === "ArrowDown") { e.preventDefault(); cmdIx = (cmdIx + 1) % Math.max(1, n); drawCmdk(); } if (e.key === "ArrowUp") { e.preventDefault(); cmdIx = (cmdIx - 1 + n) % Math.max(1, n); drawCmdk(); } if (e.key === "Enter") { e.preventDefault(); runCmd(cmdIx); } }
 });
+function gearPath(r, n, d) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const a = (2 * Math.PI * i) / n - Math.PI / 2, w = Math.PI / n; [[-0.5, r - d], [-0.28, r], [0.28, r], [0.5, r - d]].forEach(([k, rr]) => pts.push(`${(rr * Math.cos(a + k * w)).toFixed(2)} ${(rr * Math.sin(a + k * w)).toFixed(2)}`)); }
+  return "M" + pts.join("L") + "Z";
+}
+function intro() {
+  const flag = KEY + ":intro";
+  try { if (RM.matches || sessionStorage.getItem(flag)) return; sessionStorage.setItem(flag, "1"); } catch { return; }
+  const W = 560, H = 420, TOTAL = 3300, HAND = 2500;
+  const gears = [{ x: 280, y: 190, r: 120, n: 16, box: 307, turn: 360, hub: true }, { x: 427.4, y: 86.8, r: 60, n: 8, box: 140, turn: -720 }, { x: 111.1, y: 287.5, r: 75, n: 10, box: 170, turn: -576 }];
+  const el = document.createElement("div");
+  el.className = "intro";
+  el.innerHTML = `<div class="intro-bg"></div><div class="intro-stage" aria-hidden="true">${gears.map((g) => `<div style="left:${((g.x - g.box / 2) / W) * 100}%;top:${((g.y - g.box / 2) / H) * 100}%;width:${(g.box / W) * 100}%;height:${(g.box / H) * 100}%"><svg viewBox="${-g.box / 2} ${-g.box / 2} ${g.box} ${g.box}"><g><path pathLength="1" d="${gearPath(g.r + g.r / g.n / 1.6, g.n, (g.r / g.n) * 1.5)}"/>${g.hub ? `<circle r="48"/><path class="tick" d="M0 -48V-81"/><circle r="11.5"/>` : `<circle r="${g.r * 0.3}"/>`}</g></svg></div>`).join("")}</div><p class="intro-word" aria-hidden="true">${[...B.name].map((c) => `<span>${esc(c)}</span>`).join("")}</p><button class="btn btn-sm btn-ghost intro-skip">Skip intro</button>`;
+  document.body.append(el);
+  document.body.classList.add("intro-on");
+  const runs = [], A = (node, kf, o) => { const a = node.animate(kf, { fill: "both", ...o }); runs.push(a); return a; };
+  const wraps = $$(".intro-stage>div", el), word = $(".intro-word", el);
+  wraps.forEach((w, i) => {
+    const g = gears[i], svg = $("svg", w);
+    A(svg, [{ transform: `rotate(${180 / g.n * (i ? 1 : 0)}deg)` }, { transform: `rotate(${g.turn + 180 / g.n * (i ? 1 : 0)}deg)` }], { duration: TOTAL, easing: "cubic-bezier(.25,.6,.35,1)" });
+    A($("path", svg), [{ strokeDasharray: 1, strokeDashoffset: 0.4 + i * 0.15 }, { strokeDasharray: 1, strokeDashoffset: 0 }], { duration: 900 + i * 150, easing: "cubic-bezier(.2,.7,.1,1)" });
+    $$("circle,.tick", svg).forEach((c) => A(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250 }));
+  });
+  $$("span", word).forEach((s, i) => A(s, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(.35em)" }, { clipPath: "inset(0 0 0 0)", transform: "none" }], { duration: 520, delay: 450 + i * 55, easing: "cubic-bezier(.2,.7,.1,1)" }));
+  let done = false;
+  const finish = () => { if (done) return; done = true; clearTimeout(tHand); clearTimeout(tEnd); runs.forEach((a) => a.cancel()); el.remove(); document.body.classList.remove("intro-on"); removeEventListener("keydown", finish); };
+  const tHand = setTimeout(() => {
+    el.style.pointerEvents = "none";
+    const big = wraps[0], from = big.getBoundingClientRect(), to = $(".brand svg").getBoundingClientRect();
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), k = to.width / from.width;
+    const o = { duration: TOTAL - HAND, easing: "cubic-bezier(.65,0,.35,1)" };
+    A(big, [{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], o);
+    A($(".intro-bg", el), [{ opacity: 1 }, { opacity: 0 }], o);
+    [wraps[1], wraps[2], word, $(".intro-skip", el)].forEach((n) => A(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out" }));
+  }, HAND);
+  const tEnd = setTimeout(finish, TOTAL + 40);
+  el.addEventListener("click", finish);
+  addEventListener("keydown", finish);
+}
+
 addEventListener("hashchange", () => { route(); $("#main").focus({ preventScroll: true }); scrollTo(0, 0); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
-applyTheme(); shell(); route();
+applyTheme(); shell(); route(); intro();
 })();

@@ -29,6 +29,8 @@ def tokens(b):
         "line": "color-mix(in srgb, var(--ink) 10%, transparent)",
         "line-strong": "color-mix(in srgb, var(--ink) 24%, transparent)",
         "glass": "color-mix(in srgb, var(--bg) 72%, transparent)",
+        "edge": "var(--line)",
+        "backdrop": "var(--ground) var(--grain)",
     }
     light = {
         "bg": c["bg"],
@@ -57,6 +59,12 @@ def tokens(b):
                       "action": th["action"], "action-h": th["actionHover"]},
             "dark": {**dark, "sky": f"color-mix(in srgb, {th['sky']} 22%, {d['bg']})", "action": th["action"], "action-h": th["actionHover"]},
         }
+        if th.get("glass"):
+            td = th["dark"]
+            themes[th["id"]]["light"].update({"surface": th["surface"], "glass": th["nav"], "edge": th["edge"], "backdrop": th["backdrop"]})
+            if "muted" in th:
+                themes[th["id"]]["light"]["muted"] = th["muted"]
+            themes[th["id"]]["dark"].update({k: td[k] for k in ("bg", "surface", "sky", "ink", "edge", "backdrop")}, glass=td["nav"])
     return {"common": common, "light": light, "dark": dark, "themes": themes}
 
 
@@ -76,8 +84,7 @@ def main():
     )
     tokens_css = css_block(":root", tk["common"], tk["light"]) + css_block("html[data-theme=dark]", tk["dark"])
     for tid, th in tk["themes"].items():
-        if tid != b["defaultTheme"]:
-            tokens_css += css_block(f"html[data-scheme={tid}]", th["light"])
+        tokens_css += css_block(f"html[data-scheme={tid}]", th["light"])
         tokens_css += css_block(f"html[data-theme=dark][data-scheme={tid}]", th["dark"])
     DIST.mkdir(exist_ok=True)
     (DIST / "tokens.json").write_text(json.dumps(tk, indent=2))
@@ -86,6 +93,7 @@ def main():
     html = (ROOT / "src" / "index.html").read_text()
     for key, val in {
         "{{title}}": b["name"],
+        "{{desc}}": f"{b['spoken']}, a rebrandable CRM and content dashboard with sample data. Drag-and-drop pipeline, contacts, tasks, intake forms, reports and a content studio, on a bright red glass interface with a short gear intro.",
         "{{css}}": face + tokens_css + (ROOT / "src" / "app.css").read_text(),
         "{{brand}}": js_json(b),
         "{{data}}": js_json(data),

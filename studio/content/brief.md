@@ -2,7 +2,7 @@
 
 Every content agent reads this file first, once. Fill it in so no agent has to ask. Keep it short: agents pay for every line.
 
-- Business name: Brightline Studio
+- Business name: M A R K E T.
 - Niche: TBC
 - Role (what you are, e.g. designer, coach): TBC
 - Audience (who, and their main problem in their words): TBC

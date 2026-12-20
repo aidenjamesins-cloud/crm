@@ -11,7 +11,7 @@ REFERENCE below but none of its words, photos, names, prices or claims. Every
 label, name and number is neutral placeholder data I can swap per client.
 
 INPUTS
-- Business name: Brightline Studio            (placeholder, swap per client)
+- Business name: M A R K E T.            (placeholder, swap per client)
 - REFERENCE (look only): https://stellular-malabi-5a8d6e.netlify.app
 - Repos to survey: every repo attached to this project
 - Ship to: a claude/ branch and a pull request. Never push to main.
