@@ -16,8 +16,8 @@ const weekday = (o) => dateOf(o).toLocaleDateString("en-US", { weekday: "short",
 
 let S = load();
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch {}
-  return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { scheme: B.defaultTheme, ...s }; } catch {}
+  return { v: 1, ...structuredClone(SEED), stages: structuredClone(B.stages), views: [], theme: null, scheme: B.defaultTheme };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 
@@ -57,6 +57,7 @@ const ui = {
   spark: (pts) => { const max = Math.max(...pts), min = Math.min(...pts), w = 100, h = 32; const xy = pts.map((p, i) => [(i / (pts.length - 1)) * w, h - ((p - min) / (max - min || 1)) * (h - 4) - 2]); const [lx, ly] = xy[xy.length - 1]; return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="M${xy.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}" vector-effect="non-scaling-stroke"/><circle cx="${lx}" cy="${ly}" r="2.5"/></svg>`; },
   dial: (p, size = 120, label) => { const r = 44, c = 2 * Math.PI * r, ang = -225 + 270 * p, rad = (ang * Math.PI) / 180; const ticks = Array.from({ length: 28 }, (_, i) => { const a = ((-225 + (270 / 27) * i) * Math.PI) / 180; return `<line x1="${50 + 48 * Math.cos(a)}" y1="${50 + 48 * Math.sin(a)}" x2="${50 + (i % 9 === 0 ? 43 : 45.5) * Math.cos(a)}" y2="${50 + (i % 9 === 0 ? 43 : 45.5) * Math.sin(a)}"/>`; }).join(""); return `<svg class="dial" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(label || Math.round(p * 100) + "% complete")}"><g class="ticks">${ticks}</g><circle class="ring" cx="50" cy="50" r="${r}" transform="rotate(135 50 50)" stroke-dasharray="${c * 0.75} ${c}"/><circle class="arc" cx="50" cy="50" r="${r}" transform="rotate(135 50 50)" stroke-dasharray="${c * 0.75} ${c}" stroke-dashoffset="${c * 0.75}" data-to="${c * 0.75 * (1 - p)}"/><line class="hand" x1="50" y1="50" x2="${50 + 30 * Math.cos(rad)}" y2="${50 + 30 * Math.sin(rad)}"/><circle cx="50" cy="50" r="2" fill="var(--ink)"/><text x="50" y="76" text-anchor="middle" font-size="13">${Math.round(p * 100)}%</text></svg>`; },
   slip: (d) => { const c = contact(d.contactId), ix = stageIx(d.stage), done = d.stage === lastStage(); return `<article class="slip" draggable="true" data-deal="${d.id}" aria-label="${esc(fullName(c))}, ${esc(S.stages[ix].name)}"><div class="slip-head"><a href="#/contact/${c.id}">${esc(fullName(c))}</a>${done ? `<span class="stamp">${esc(S.stages[ix].name)}</span>` : ""}</div><dl><dt>Service</dt><dd>${esc(d.service)}</dd><dt>${d.date >= 0 ? "Next" : "Since"}</dt><dd>${fmtDay(d.date)}</dd><dt>Owner</dt><dd>${esc(user(c.ownerId))}</dd>${d.amount ? `<dt>Value</dt><dd>${money(d.amount)}</dd>` : ""}</dl><div class="slip-track" aria-hidden="true">${S.stages.map((_, i) => `<i class="${i <= ix ? "on" : ""}" style="animation-delay:${i * 60}ms"></i>`).join("")}</div>${ui.select("", "move", S.stages.map((s) => [s.id, s.name]), d.stage, { act: "move", arg: d.id, aria: "Move " + fullName(c) })}</article>`; },
+  themes: () => `<fieldset class="themes"><legend>Colour theme</legend>${B.themes.map((th) => `<label class="theme-opt"><input type="radio" name="scheme" value="${th.id}" data-change="scheme" ${(S.scheme || B.defaultTheme) === th.id ? "checked" : ""}><span class="theme-dots" aria-hidden="true">${[th.bg, th.ink, th.sky, th.action].map((c) => `<i style="background:${c}"></i>`).join("")}</span>${esc(th.name)}</label>`).join("")}</fieldset>`,
   timeline: (items) => `<ul class="plain timeline">${items.map((a) => `<li class="${a.type === "STAGE_CHANGE" ? "stage" : ""}"><small>${fmtDay(a.day)} · ${esc(a.type.replace("_", " ").toLowerCase())}</small>${esc(a.text)}</li>`).join("")}</ul>`,
   empty: (title, hint, action) => `<div class="state">${ui.dial(0, 56, "Empty")}<h3>${esc(title)}</h3>${hint ? `<p class="muted">${esc(hint)}</p>` : ""}${action || ""}</div>`,
   error: () => `<div class="state" role="alert"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><path d="M28 14v18" stroke="var(--action)" stroke-width="1.5" stroke-linecap="round"/><circle cx="28" cy="40" r="1.5" fill="currentColor"/></svg><h3>${esc(t("error.title"))}</h3><p class="muted">${esc(t("error.body"))}</p>${ui.btn(t("error.retry"), { act: "retry" })}</div>`,
@@ -188,7 +189,8 @@ R.reports = () => {
 
 R.settings = () => page("settings", `<div class="grid cols-even">
   <section class="card"><h2>Brand</h2><div class="grid">${ui.input("Business name", { name: "brandName", value: B.name })}
-    <div class="grid" style="grid-template-columns:1fr 1fr">${[["action", "Action colour"], ["sky", "Well colour"]].map(([k, l]) => `<label class="field"><span>${l}</span><input type="color" class="input" data-input="color" data-arg="${k}" value="${B.colors[k]}" style="padding:4px;height:44px"></label>`).join("")}</div>
+    ${ui.themes()}
+    <div class="grid" style="grid-template-columns:1fr 1fr">${[["action", "Action colour"], ["sky", "Well colour"]].map(([k, l]) => `<label class="field"><span>${l}</span><input type="color" class="input" data-input="color" data-arg="${k}" value="${(B.themes.find((x) => x.id === S.scheme) || B.colors)[k]}" style="padding:4px;height:44px"></label>`).join("")}</div>
     <label class="field"><span>Theme</span><select class="select" data-change="theme" aria-label="Theme">${[["", "Match device"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<option value="${v}" ${(S.theme || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <p class="muted" style="font-size:13px">These preview live. To make them permanent, edit brand.json and rebuild.</p></div></section>
   <section class="card"><h2>Pipeline stages</h2><ul class="plain grid">${S.stages.map((s, i) => `<li class="grid" style="grid-template-columns:1fr 1fr auto;gap:8px;align-items:center"><input class="input" data-input="stage-name" data-arg="${i}" value="${esc(s.name)}" aria-label="Stage ${i + 1} name"><input class="input" data-input="stage-next" data-arg="${i}" value="${esc(s.next)}" aria-label="Stage ${i + 1} next action"><button class="icon-btn" data-act="stage-del" data-arg="${i}" aria-label="Remove ${esc(s.name)}" ${S.stages.length < 3 ? "disabled" : ""}>${icon("close")}</button></li>`).join("")}</ul><div style="margin-top:12px">${ui.btn("Add stage", { sm: true, act: "stage-add" })}</div></section>
@@ -203,6 +205,7 @@ R.components = () => {
   const ex = (name, desc, html) => `<section><h2>${name}</h2><p class="muted">${desc}</p><div class="row">${html}</div></section>`;
   return `<div class="head"><h1>${esc(t("components.title"))}</h1></div><div class="doc">
   ${ex("Colour tokens", "Generated from brand.json into tokens.css. Action colour appears once per screen.", sw.map(([k, v]) => `<div class="swatch"><i style="background:${v}"></i>${k}<code>${v}</code></div>`).join(""))}
+  ${ex("Colour themes", "Eight palettes from brand.json themes. Each keeps one action colour with AA contrast. Switch here, in Settings, or with cmd-K.", ui.themes())}
   ${ex("Type", "Mona Sans, one family. Wide cut for headings and numerals. Scale " + B.type.scale.join(" / ") + ".", `<div class="grid"><span class="num" style="font-size:var(--f1)">56</span><h1>Heading 28</h1><h2>Heading 17</h2><p>Body 14. Plain, short sentences.</p></div>`)}
   ${ex("Button", "Primary (one per screen), secondary, ghost, small, disabled.", `<button class="btn btn-primary" type="button" tabindex="-1" aria-hidden="true" data-demo>Primary</button>${ui.btn("Secondary")}${ui.btn("Ghost", { kind: "ghost" })}${ui.btn("Small", { sm: true })}${ui.btn("Disabled", { disabled: true })}`)}
   ${ex("Input and select", "Default, filled, invalid. Placeholders read like real data.", `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));width:100%">${ui.input("Full name", { placeholder: "Jordan Ellis" })}${ui.input("Email", { value: "youremail@gmail.com" })}${ui.input("Phone", { placeholder: "(727) 555-0142", invalid: true, error: "Add a 10 digit number." })}${ui.select("Service", "svc", B.services, B.services[0])}</div>`)}
@@ -282,7 +285,7 @@ function addContact(v, source) {
 
 let cmdIx = 0;
 function commands(q) {
-  const base = [...NAV.map((k) => ({ label: "Go to " + t("nav." + k), hint: "Page", run: () => (location.hash = "#/" + k) })), { label: "Add contact", hint: "Action", run: () => act("add-contact") }, { label: "Add task", hint: "Action", run: () => act("add-task") }, { label: "Switch theme", hint: "Action", run: () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(); save(); } }];
+  const base = [...NAV.map((k) => ({ label: "Go to " + t("nav." + k), hint: "Page", run: () => (location.hash = "#/" + k) })), { label: "Add contact", hint: "Action", run: () => act("add-contact") }, { label: "Add task", hint: "Action", run: () => act("add-task") }, { label: "Switch light or dark", hint: "Action", run: () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(); save(); } }, ...B.themes.map((th) => ({ label: "Theme: " + th.name, hint: "Colour", run: () => { applyScheme(th.id); save(); rerender(); toast("Theme: " + th.name); } }))];
   const people = S.contacts.map((c) => ({ label: fullName(c), hint: stageOf(c.id).name, run: () => (location.hash = "#/contact/" + c.id) }));
   const s = q.trim().toLowerCase();
   return (s ? [...base, ...people].filter((x) => x.label.toLowerCase().includes(s)) : base).slice(0, 9);
@@ -299,7 +302,8 @@ function drawCmdk() {
 }
 function runCmd(i) { const c = commands($("#cmdk-q").value)[i]; if (!c) return; closeModal(); c.run(); }
 
-function applyTheme() { const dark = S.theme ? S.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = dark ? "dark" : "light"; }
+function applyScheme(id) { S.scheme = B.themes.some((x) => x.id === id) ? id : B.defaultTheme; document.documentElement.dataset.scheme = S.scheme; document.documentElement.style.removeProperty("--action"); document.documentElement.style.removeProperty("--sky"); }
+function applyTheme() { applyScheme(S.scheme); const dark = S.theme ? S.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = dark ? "dark" : "light"; }
 
 function csv() { const rows = [["Name", "Email", "Phone", "Stage", "Source", "Tags"], ...S.contacts.map((c) => [fullName(c), email(c), c.phone, stageOf(c.id).name, c.source, c.tags.join("; ")])]; return rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n"); }
 function download(name, text, type) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
@@ -320,7 +324,7 @@ function act(name, arg, el) {
     "task-mode": () => { taskMode = arg; rerender(); },
     "copy-embed": () => { const txt = $("#embed")?.textContent || ""; (navigator.clipboard?.writeText(txt) ?? Promise.reject()).then(() => toast("Embed code copied"), () => toast("Select the code and copy it")); },
     export: () => { download("contacts.csv", csv(), "text/csv"); toast("CSV downloaded"); },
-    "save-settings": () => { save(); download("brand.json", JSON.stringify({ ...B, name: $("[name=brandName]")?.value || B.name, stages: S.stages }, null, 2), "application/json"); toast("Saved. brand.json downloaded"); },
+    "save-settings": () => { save(); download("brand.json", JSON.stringify({ ...B, name: $("[name=brandName]")?.value || B.name, stages: S.stages, defaultTheme: S.scheme }, null, 2), "application/json"); toast("Saved. brand.json downloaded"); },
     "stage-add": () => { S.stages.splice(S.stages.length - 1, 0, { id: uid("s"), name: "New stage", next: "Move forward" }); save(); rerender(); },
     "stage-del": () => { const i = +arg, gone = S.stages[i], to = S.stages[i ? i - 1 : 1]; S.deals.forEach((d) => { if (d.stage === gone.id) d.stage = to.id; }); S.stages.splice(i, 1); save(); rerender(); toast(`${gone.name} removed. Its cards moved to ${to.name}`); },
     reset: () => { localStorage.removeItem(KEY); S = load(); applyTheme(); rerender(); toast("Sample data reset"); },
@@ -343,6 +347,7 @@ function change(name, arg, el) {
     "field-req": () => { S.formFields.find((f) => f.key === arg).required = el.checked; save(); rerender(); },
     "form-source": () => { formSource = el.value; rerender(); },
     theme: () => { S.theme = el.value || null; applyTheme(); save(); },
+    scheme: () => { applyScheme(el.value); save(); rerender(); toast(`Theme: ${B.themes.find((x) => x.id === el.value).name}`); },
   };
   C[name]?.();
 }

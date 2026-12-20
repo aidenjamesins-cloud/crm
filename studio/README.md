@@ -11,7 +11,7 @@ A client-neutral CRM and progress dashboard. Every colour, size, label, stage na
 1. Open `brand.json`.
 2. Set `name` and `short`.
 3. Paste the client's logo SVG into `wordmark`. Keep it one colour (`currentColor`) so it works in dark mode.
-4. Set `colors`: `bg`, `ink`, `sky` (wells and selected rows) and `action` plus `actionHover` (the one main action per screen). Keep to 3 colours and 1 accent.
+4. Set `colors`: `bg`, `ink`, `sky` (wells and selected rows) and `action` plus `actionHover` (the one main action per screen). Keep to 3 colours and 1 accent. Or pick one of the 8 `themes` and set `defaultTheme` to its id.
 5. Rename `stages` and their `next` actions to the client's process. Add or remove stages freely.
 6. Edit `services`, `sources`, `tags` and any string under `copy`.
 7. Run `python3 -I build.py`, then open `dist/index.html`.
@@ -31,6 +31,8 @@ To check a colour before committing it, open Settings in the built page: action 
 | Reports | Conversion by stage, lead sources, first reply time |
 | Settings | Brand preview, stages, custom fields, users and roles, integrations, reset sample data |
 | Components | Every component with its variants and states |
+
+Colour themes: 8 palettes in `brand.json` `themes` (Clinical, Harbor, Sage, Sandstone, Graphite, Blush, Ocean, Marigold). Each action colour passes AA with white text. Viewers switch in Settings, on the Components page, or with cmd-K ("Theme: Sage"); the choice is remembered and works in dark mode. Add or edit a theme by adding an entry with `id`, `name`, `bg`, `ground`, `ink`, `action`, `actionHover` and `sky`.
 
 Also: command palette (Cmd or Ctrl + K), empty, loading and error states, dark mode, and a reduced-motion fallback for every animation.
 

@@ -23,19 +23,22 @@ def tokens(b):
         **{f"f{i + 1}": f"{v}px" for i, v in enumerate(ty)},
         "grain": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
     }
+    derived = {
+        "sky-strong": "color-mix(in srgb, var(--sky) 60%, var(--ink))",
+        "muted": "color-mix(in srgb, var(--ink) 64%, var(--bg))",
+        "line": "color-mix(in srgb, var(--ink) 10%, transparent)",
+        "line-strong": "color-mix(in srgb, var(--ink) 24%, transparent)",
+        "glass": "color-mix(in srgb, var(--bg) 72%, transparent)",
+    }
     light = {
         "bg": c["bg"],
         "ground": c["ground"],
         "surface": c["bg"],
         "ink": c["ink"],
         "sky": c["sky"],
-        "sky-strong": f"color-mix(in srgb, {c['sky']} 60%, {c['ink']})",
         "secondary": c["secondary"],
-        "muted": f"color-mix(in srgb, {c['ink']} 64%, {c['bg']})",
-        "line": f"color-mix(in srgb, {c['ink']} 10%, transparent)",
-        "line-strong": f"color-mix(in srgb, {c['ink']} 24%, transparent)",
-        "glass": f"color-mix(in srgb, {c['bg']} 72%, transparent)",
         "hi": "inset 0 1px 0 rgba(255,255,255,.6)",
+        **derived,
     }
     dark = {
         "bg": d["bg"],
@@ -43,15 +46,18 @@ def tokens(b):
         "surface": d["surface"],
         "ink": d["ink"],
         "sky": d["sky"],
-        "sky-strong": f"color-mix(in srgb, {d['sky']} 50%, {d['ink']})",
         "secondary": d["secondary"],
-        "muted": f"color-mix(in srgb, {d['ink']} 66%, {d['bg']})",
-        "line": f"color-mix(in srgb, {d['ink']} 12%, transparent)",
-        "line-strong": f"color-mix(in srgb, {d['ink']} 26%, transparent)",
-        "glass": f"color-mix(in srgb, {d['bg']} 74%, transparent)",
         "hi": "inset 0 1px 0 rgba(255,255,255,.05)",
     }
-    return {"common": common, "light": light, "dark": dark}
+    themes = {}
+    for th in b["themes"]:
+        themes[th["id"]] = {
+            "light": {"bg": th["bg"], "surface": th["bg"], "ground": th["ground"], "ink": th["ink"], "sky": th["sky"],
+                      "secondary": f"color-mix(in srgb, {th['sky']} 40%, {th['bg']})",
+                      "action": th["action"], "action-h": th["actionHover"]},
+            "dark": {**dark, "sky": f"color-mix(in srgb, {th['sky']} 22%, {d['bg']})", "action": th["action"], "action-h": th["actionHover"]},
+        }
+    return {"common": common, "light": light, "dark": dark, "themes": themes}
 
 
 def css_block(sel, *maps):
@@ -69,6 +75,10 @@ def main():
         "font-weight:200 900;font-stretch:75% 125%;font-style:normal;font-display:swap}\n"
     )
     tokens_css = css_block(":root", tk["common"], tk["light"]) + css_block("html[data-theme=dark]", tk["dark"])
+    for tid, th in tk["themes"].items():
+        if tid != b["defaultTheme"]:
+            tokens_css += css_block(f"html[data-scheme={tid}]", th["light"])
+        tokens_css += css_block(f"html[data-theme=dark][data-scheme={tid}]", th["dark"])
     DIST.mkdir(exist_ok=True)
     (DIST / "tokens.json").write_text(json.dumps(tk, indent=2))
     (DIST / "tokens.css").write_text(tokens_css)

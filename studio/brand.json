@@ -2,7 +2,10 @@
   "name": "Brightline Studio",
   "short": "Brightline",
   "wordmark": "<svg viewBox='0 0 32 32' aria-hidden='true'><circle cx='16' cy='16' r='13' fill='none' stroke='currentColor' stroke-width='1'/><path d='M16 3v3M29 16h-3M16 29v-3M3 16h3' stroke='currentColor' stroke-width='1'/><path d='M16 16 24 9' stroke='var(--action)' stroke-width='1.5' stroke-linecap='round'/><circle cx='16' cy='16' r='1.5' fill='currentColor'/></svg>",
-  "font": { "family": "Mona Sans", "file": "fonts/mona-sans-latin-wdth-normal.woff2" },
+  "font": {
+    "family": "Mona Sans",
+    "file": "fonts/mona-sans-latin-wdth-normal.woff2"
+  },
   "colors": {
     "bg": "#FAFAF8",
     "ground": "#ECEDEA",
@@ -13,34 +16,209 @@
     "secondary": "#E9EDF0",
     "glow": "0 0 18px 4px rgba(214,186,112,.55)"
   },
-  "dark": { "bg": "#121416", "ground": "#0C0D0E", "surface": "#1A1D20", "ink": "#F1F3F4", "sky": "#233446", "secondary": "#262A2E" },
-  "shape": { "radius": 10, "unit": 4 },
-  "type": { "scale": [56, 28, 17, 14] },
-  "motion": { "ease": "cubic-bezier(.2,.7,.1,1)", "fast": 150, "base": 400, "slow": 1200 },
+  "dark": {
+    "bg": "#121416",
+    "ground": "#0C0D0E",
+    "surface": "#1A1D20",
+    "ink": "#F1F3F4",
+    "sky": "#233446",
+    "secondary": "#262A2E"
+  },
+  "themes": [
+    {
+      "id": "clinical",
+      "name": "Clinical",
+      "bg": "#FAFAF8",
+      "ground": "#ECEDEA",
+      "ink": "#111111",
+      "action": "#C8372D",
+      "actionHover": "#B03028",
+      "sky": "#D8EAF8"
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor",
+      "bg": "#F7F9FA",
+      "ground": "#E6EBEE",
+      "ink": "#0F1B24",
+      "action": "#1D5C87",
+      "actionHover": "#174A6D",
+      "sky": "#DCEBF2"
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "bg": "#F8F9F6",
+      "ground": "#E7EBE3",
+      "ink": "#142018",
+      "action": "#2F6B4F",
+      "actionHover": "#25563F",
+      "sky": "#DDEBDF"
+    },
+    {
+      "id": "sandstone",
+      "name": "Sandstone",
+      "bg": "#FBF8F3",
+      "ground": "#EEE8DE",
+      "ink": "#1E1A16",
+      "action": "#A4442A",
+      "actionHover": "#8A3922",
+      "sky": "#F1E3CF"
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "bg": "#F6F6F6",
+      "ground": "#E4E4E4",
+      "ink": "#0E0E0E",
+      "action": "#2B2B2B",
+      "actionHover": "#000000",
+      "sky": "#E6E8EA"
+    },
+    {
+      "id": "blush",
+      "name": "Blush",
+      "bg": "#FCF8F8",
+      "ground": "#F0E6E6",
+      "ink": "#1D1416",
+      "action": "#B23A5B",
+      "actionHover": "#96304C",
+      "sky": "#F6DDE3"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "bg": "#F5F9FB",
+      "ground": "#E2ECF1",
+      "ink": "#0B1E2A",
+      "action": "#0B6E8A",
+      "actionHover": "#095A71",
+      "sky": "#D3ECF3"
+    },
+    {
+      "id": "marigold",
+      "name": "Marigold",
+      "bg": "#FBFAF5",
+      "ground": "#EDEADF",
+      "ink": "#191712",
+      "action": "#9A5400",
+      "actionHover": "#7F4500",
+      "sky": "#F5E7C4"
+    }
+  ],
+  "defaultTheme": "clinical",
+  "shape": {
+    "radius": 10,
+    "unit": 4
+  },
+  "type": {
+    "scale": [
+      56,
+      28,
+      17,
+      14
+    ]
+  },
+  "motion": {
+    "ease": "cubic-bezier(.2,.7,.1,1)",
+    "fast": 150,
+    "base": 400,
+    "slow": 1200
+  },
   "currency": "USD",
   "stages": [
-    { "id": "requested", "name": "Requested", "next": "Schedule first call" },
-    { "id": "scheduled", "name": "Scheduled", "next": "Start the work" },
-    { "id": "in_progress", "name": "In progress", "next": "Send for review" },
-    { "id": "review", "name": "Review", "next": "Share the plan" },
-    { "id": "plan", "name": "Plan", "next": "Activate client" },
-    { "id": "active", "name": "Active", "next": "Log a check-in" }
+    {
+      "id": "requested",
+      "name": "Requested",
+      "next": "Schedule first call"
+    },
+    {
+      "id": "scheduled",
+      "name": "Scheduled",
+      "next": "Start the work"
+    },
+    {
+      "id": "in_progress",
+      "name": "In progress",
+      "next": "Send for review"
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "next": "Share the plan"
+    },
+    {
+      "id": "plan",
+      "name": "Plan",
+      "next": "Activate client"
+    },
+    {
+      "id": "active",
+      "name": "Active",
+      "next": "Log a check-in"
+    }
   ],
-  "services": ["Discovery call", "Starter project", "Monthly plan"],
-  "sources": ["Website form", "Referral", "Instagram", "Google search", "Walk-in"],
-  "tags": ["New", "Needs reply", "VIP", "Returning", "Paused"],
+  "services": [
+    "Discovery call",
+    "Starter project",
+    "Monthly plan"
+  ],
+  "sources": [
+    "Website form",
+    "Referral",
+    "Instagram",
+    "Google search",
+    "Walk-in"
+  ],
+  "tags": [
+    "New",
+    "Needs reply",
+    "VIP",
+    "Returning",
+    "Paused"
+  ],
   "roles": [
-    { "name": "Owner", "can": "Everything, including billing and roles" },
-    { "name": "Manager", "can": "Edit contacts, pipeline, forms and reports" },
-    { "name": "Staff", "can": "Edit contacts and tasks assigned to them" },
-    { "name": "Client", "can": "View their own progress page" }
+    {
+      "name": "Owner",
+      "can": "Everything, including billing and roles"
+    },
+    {
+      "name": "Manager",
+      "can": "Edit contacts, pipeline, forms and reports"
+    },
+    {
+      "name": "Staff",
+      "can": "Edit contacts and tasks assigned to them"
+    },
+    {
+      "name": "Client",
+      "can": "View their own progress page"
+    }
   ],
   "fields": [
-    { "label": "Preferred contact time", "type": "Select", "entity": "Contact" },
-    { "label": "Budget range", "type": "Select", "entity": "Deal" },
-    { "label": "Start date", "type": "Date", "entity": "Deal" }
+    {
+      "label": "Preferred contact time",
+      "type": "Select",
+      "entity": "Contact"
+    },
+    {
+      "label": "Budget range",
+      "type": "Select",
+      "entity": "Deal"
+    },
+    {
+      "label": "Start date",
+      "type": "Date",
+      "entity": "Deal"
+    }
   ],
-  "integrations": ["Email", "Calendar", "Payments", "SMS", "Website tracking"],
+  "integrations": [
+    "Email",
+    "Calendar",
+    "Payments",
+    "SMS",
+    "Website tracking"
+  ],
   "copy": {
     "nav.overview": "Overview",
     "nav.pipeline": "Pipeline",
