@@ -75,7 +75,8 @@ const ui = {
 function fmtNum(v, f) { return f === "pct" ? Math.round(v) + "%" : f === "h" ? (Math.round(v * 10) / 10) + "h" : String(Math.round(v)); }
 
 function page(key, inner, cta) {
-  return `<div class="head"><h1>${esc(t(key + ".title"))}</h1>${cta ? ui.btn(cta[0], { kind: "primary", act: cta[1] }) : ""}</div>${inner}${cta ? `<div class="cta-bar">${ui.btn(cta[0], { kind: "primary", act: cta[1] })}</div>` : ""}`;
+  const ix = NAV.indexOf(key);
+  return `<div class="head">${ix < 0 ? "" : `<p class="kicker" aria-hidden="true"><span>${String(ix + 1).padStart(2, "0")} / ${NAV.length}</span>${esc(t("nav." + key))}</p>`}<h1>${esc(t(key + ".title"))}</h1>${cta ? ui.btn(cta[0], { kind: "primary", act: cta[1] }) : ""}</div>${inner}${cta ? `<div class="cta-bar">${ui.btn(cta[0], { kind: "primary", act: cta[1] })}</div>` : ""}`;
 }
 
 const R = {};
@@ -280,7 +281,7 @@ R.trials = () => page("trials", `<p class="lead">${esc(t("trials.lead"))}</p>${K
 let footF = "";
 
 function shell() {
-  document.body.innerHTML = `<div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span aria-hidden="true">${esc(B.name)}</span><span class="sr">${esc(B.spoken ?? B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV_GROUPS.map(([g, ks]) => `${g ? `<span class="nav-group">${esc(t("nav.group." + g))}</span>` : `<span class="nav-group" aria-hidden="true"></span>`}${ks.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
+  document.body.innerHTML = `<div class="movement" aria-hidden="true">${movement()}</div><div class="leak" aria-hidden="true"></div><div class="app"><header class="side"><a class="brand" href="#/overview">${B.wordmark}<span aria-hidden="true">${esc(B.name).replace(/\.$/, '<b class="dot">.</b>')}</span><span class="sr">${esc(B.spoken ?? B.name)}</span></a><button class="icon-btn kbd-btn" data-act="cmdk" aria-label="Open command palette">${icon("search")}</button><button class="icon-btn menu-btn" data-act="menu" aria-label="Menu" aria-expanded="false">${icon("menu")}</button><nav class="nav" aria-label="Main">${NAV_GROUPS.map(([g, ks]) => `${g ? `<span class="nav-group">${esc(t("nav.group." + g))}</span>` : `<span class="nav-group" aria-hidden="true"></span>`}${ks.map((k) => `<a href="#/${k}">${icon(k)}${esc(t("nav." + k))}</a>`).join("")}`).join("")}</nav></header><main class="main" id="main" tabindex="-1"></main></div><div class="toasts" role="status" aria-live="polite"></div>`;
 }
 function route() {
   const [name, arg] = location.hash.replace(/^#\/?/, "").split("/");
@@ -293,10 +294,34 @@ function route() {
   $(".side").classList.remove("menu-open");
   animate(main);
   bindDrag(main);
+  const mark = $(".brand svg");
+  if (mark) mark.style.transform = `rotate(${++ticks * 22.5}deg)`;
+}
+let ticks = 0;
+function movement() {
+  const track = Array.from({ length: 60 }, (_, i) => { const a = (i * Math.PI) / 30, r1 = i % 5 ? 270 : 258; return `M${(r1 * Math.sin(a)).toFixed(1)} ${(-r1 * Math.cos(a)).toFixed(1)}L${(280 * Math.sin(a)).toFixed(1)} ${(-280 * Math.cos(a)).toFixed(1)}`; }).join("");
+  return `<svg viewBox="-300 -300 600 600"><circle r="284"/><path d="${track}"/><g class="mv-a"><path d="${gearPath(206, 32, 12)}"/><circle r="150"/><circle r="22"/><path d="M0-22V-150M0 22V150M-22 0H-150M22 0H150"/></g><g transform="translate(-194.5 194.5)"><g class="mv-b"><path d="${gearPath(81, 12, 12)}"/><circle r="14"/></g></g></svg>`;
+}
+function pointerLeak() {
+  if (RM.matches || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const leak = $(".leak");
+  let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y, raf = 0, card = null, rect = null;
+  const step = () => { x += (tx - x) * 0.14; y += (ty - y) * 0.14; leak.style.transform = `translate3d(${x - 260}px,${y - 260}px,0)`; raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(step) : 0; };
+  addEventListener("pointermove", (e) => {
+    tx = e.clientX; ty = e.clientY; leak.classList.add("on");
+    const c = e.target.closest?.(".card:not(.glow)");
+    if (c !== card) { card = c; rect = c?.getBoundingClientRect(); }
+    if (card) { card.style.setProperty("--mx", tx - rect.left + "px"); card.style.setProperty("--my", ty - rect.top + "px"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+  addEventListener("scroll", () => { card = null; }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => leak.classList.remove("on"));
 }
 function animate(root) {
   $$(".dial .arc", root).forEach((el) => { if (RM.matches) el.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute("stroke-dashoffset", el.dataset.to))); });
   if (RM.matches) return;
+  $$(".head,.card,.lane,.table-wrap", root).slice(0, 10).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 40, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+  $$(".spark path", root).forEach((el, i) => { const L = el.getTotalLength(); el.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 1100, delay: 200 + i * 60, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }); });
   $$("[data-count]", root).forEach((el) => { const to = +el.dataset.count, f = el.dataset.fmt, t0 = performance.now(), dur = 900; const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtNum(to * e, f); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
 }
 function rerender() { const y = scrollY; route(); scrollTo(0, y); }
@@ -521,5 +546,5 @@ function intro(again) {
 addEventListener("hashchange", () => { route(); $("#main").focus({ preventScroll: true }); scrollTo(0, 0); });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
-applyTheme(); shell(); route(); intro();
+applyTheme(); shell(); route(); pointerLeak(); intro();
 })();

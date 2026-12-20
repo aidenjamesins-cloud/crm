@@ -363,3 +363,33 @@ html[data-style=softriver] .card.glow .spark circle{fill:#fff}
 html[data-style=softriver] .intro-bg{inset:0;filter:none;transform:none;background:var(--grain),var(--mesh);background-size:160px 160px,100% 100%;background-blend-mode:overlay,normal}
 html[data-style=softriver] .intro-bg::after{display:none}
 html[data-style=softriver] .intro{color:#fff}
+.head .kicker{flex-basis:100%;display:flex;align-items:center;gap:calc(var(--u)*3);margin:0 0 calc(var(--u)*1);font-size:12px;font-weight:450;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.head .kicker span{font-variant-numeric:tabular-nums;padding-right:calc(var(--u)*3);border-right:1px solid var(--line-strong)}
+.movement,.leak{display:none}
+html[data-style=softriver] .app{position:relative;z-index:1}
+html[data-style=softriver] .brand svg{transition:transform .5s cubic-bezier(.16,1,.3,1),opacity var(--t2) var(--ease)}
+@media (min-width:700px){html[data-style=softriver] .movement{display:block;position:fixed;z-index:0;top:-300px;right:-300px;width:760px;height:760px;pointer-events:none;color:var(--line-strong);opacity:.7}}
+.movement svg{width:100%;height:100%;overflow:visible}
+.movement path,.movement circle{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+.movement g.mv-a,.movement g.mv-b{transform-box:view-box;transform-origin:0 0}
+.mv-a{animation:spin 240s linear infinite}
+.mv-b{animation:spin 90s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+html[data-style=softriver] .leak{display:block;position:fixed;z-index:0;left:0;top:0;width:520px;height:520px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(232,24,30,.55),rgba(232,24,30,.18) 55%,transparent);opacity:0;transition:opacity .6s var(--ease);will-change:transform}
+html[data-style=softriver][data-theme=dark] .leak{background:radial-gradient(closest-side,rgba(232,24,30,.42),rgba(232,24,30,.12) 55%,transparent)}
+html[data-style=softriver] .leak.on{opacity:.35}
+html[data-style=softriver] .card{position:relative;isolation:isolate}
+html[data-style=softriver] .card:not(.glow)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0),rgba(232,24,30,.07),transparent 60%);opacity:0;transition:opacity .4s var(--ease)}
+@media (hover:hover){html[data-style=softriver] .card:not(.glow):hover::before{opacity:1}}
+html[data-style=softriver] .card.glow::after{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(30% 30% at 50% 50%,rgba(255,255,255,.22),transparent 70%);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{0%{transform:translate(-18%,-10%) scale(1)}50%{transform:translate(12%,8%) scale(1.15)}100%{transform:translate(20%,-14%) scale(.95)}}
+@media (prefers-reduced-motion:reduce){.mv-a,.mv-b,html[data-style=softriver] .card.glow::after{animation:none}.leak{display:none!important}}
+html[data-style=softriver]{--red-text:linear-gradient(100deg,#B80F16 0%,#E8181E 30%,#FF4A2E 50%,#E8181E 70%,#B80F16 100%)}
+html[data-style=softriver] .brand .dot{color:#E8181E;font-weight:inherit}
+html[data-style=softriver] .head h1{background-image:var(--red-text);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 9s ease-in-out infinite alternate}
+@keyframes hue{to{background-position:100% 0}}
+html[data-style=softriver] .head .kicker span{color:#C8101A}
+html[data-style=softriver] .nav a[aria-current=page] svg{color:#D3121A}
+html[data-style=softriver] .main a{text-decoration-color:color-mix(in srgb,#E8181E 70%,transparent);text-underline-offset:3px}
+html[data-style=softriver] .card h2::before{content:"";display:inline-block;width:6px;height:6px;margin:0 calc(var(--u)*2.5) 3px 0;border-radius:50%;background:#E8181E;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){html[data-style=softriver] .head h1{animation:none}}
