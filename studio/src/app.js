@@ -349,7 +349,7 @@ function addContact(v, source) {
 
 let cmdIx = 0;
 function commands(q) {
-  const base = [...NAV.map((k) => ({ label: "Go to " + t("nav." + k), hint: "Page", run: () => (location.hash = "#/" + k) })), { label: "Add contact", hint: "Action", run: () => act("add-contact") }, { label: "Add task", hint: "Action", run: () => act("add-task") }, { label: "Switch light or dark", hint: "Action", run: () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(); save(); } }, ...B.themes.map((th) => ({ label: "Theme: " + th.name, hint: "Colour", run: () => { applyScheme(th.id); save(); rerender(); toast("Theme: " + th.name); } }))];
+  const base = [...NAV.map((k) => ({ label: "Go to " + t("nav." + k), hint: "Page", run: () => (location.hash = "#/" + k) })), { label: "Add contact", hint: "Action", run: () => act("add-contact") }, { label: "Add task", hint: "Action", run: () => act("add-task") }, { label: "Replay intro", hint: "Action", run: () => setTimeout(() => intro(true), 60) }, { label: "Switch light or dark", hint: "Action", run: () => { S.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(); save(); } }, ...B.themes.map((th) => ({ label: "Theme: " + th.name, hint: "Colour", run: () => { applyScheme(th.id); save(); rerender(); toast("Theme: " + th.name); } }))];
   const people = S.contacts.map((c) => ({ label: fullName(c), hint: stageOf(c.id).name, run: () => (location.hash = "#/contact/" + c.id) }));
   const s = q.trim().toLowerCase();
   return (s ? [...base, ...people].filter((x) => x.label.toLowerCase().includes(s)) : base).slice(0, 9);
@@ -478,9 +478,10 @@ function gearPath(r, n, d) {
   for (let i = 0; i < n; i++) { const a = (2 * Math.PI * i) / n - Math.PI / 2, w = Math.PI / n; [[-0.5, r - d], [-0.28, r], [0.28, r], [0.5, r - d]].forEach(([k, rr]) => pts.push(`${(rr * Math.cos(a + k * w)).toFixed(2)} ${(rr * Math.sin(a + k * w)).toFixed(2)}`)); }
   return "M" + pts.join("L") + "Z";
 }
-function intro() {
+function intro(again) {
   const flag = KEY + ":intro";
-  try { if (RM.matches || sessionStorage.getItem(flag)) return; sessionStorage.setItem(flag, "1"); } catch { return; }
+  if (RM.matches || $(".intro")) return;
+  try { if (!again && sessionStorage.getItem(flag)) return; sessionStorage.setItem(flag, "1"); } catch {}
   const W = 560, H = 420, TOTAL = 3300, HAND = 2500;
   const gears = [{ x: 280, y: 190, r: 120, n: 16, box: 307, turn: 360, hub: true }, { x: 427.4, y: 86.8, r: 60, n: 8, box: 140, turn: -720 }, { x: 111.1, y: 287.5, r: 75, n: 10, box: 170, turn: -576 }];
   const el = document.createElement("div");
