@@ -36,6 +36,23 @@ Colour themes: 8 palettes in `brand.json` `themes` (Clinical, Harbor, Sage, Sand
 
 Also: command palette (Cmd or Ctrl + K), empty, loading and error states, dark mode, and a reduced-motion fallback for every animation.
 
+## Content section (creator dashboard)
+
+Eight screens under Content in the sidebar, rebuilt from a public creator setup post (look and features only):
+
+| Screen | What it does |
+| --- | --- |
+| Studio | Type an idea, get a script draft. Recent scripts, what is coming up, how full your brain is. |
+| Brain | Your story, voice, audience, offers and wins. Tap a line to fill it. Empty lines go to Claude as TBC. |
+| Insights | Views, followers, posts, saves. Posts sorted into make again, needs a new hook, never again. |
+| Calendar | Month grid. Drag a post to a day, or tap it to move it. A list on phones. |
+| Scripts | Script cards, a detail view, a carousel draft, and "Copy prompt for Claude". |
+| Edit room | Notes pinned to exact seconds, a styling board, and Approve. Approving makes 3 trial hooks. |
+| Footage | Folders (talking head, green screen, B-roll, remakes) and a sort-by-name button. |
+| Trial reels | 3 hooks per approved video. Nothing is marked to post without your yes. |
+
+There is no AI backend. Every "Copy prompt" button builds a prompt from your Brain and names the agent in `.claude/agents/` that should run it (mapping in `brand.json` under `agents`). Sample content lives in `data.json` under `content`. See `content/AGENTS.md` for the agents.
+
 ## Rules baked in
 
 No italics anywhere (enforced in CSS). Mona Sans only. One primary action per screen; on phones it moves to a sticky bar with the same wording. Motion uses transform, opacity and dashoffset only. Realistic placeholders.
@@ -47,6 +64,8 @@ No italics anywhere (enforced in CSS). Mona Sans only. One primary action per sc
 - Visual tokens measured from the live Ultra Clinical site. No words, photos, names or prices were taken from it.
 
 ## Not included yet (TBC)
+
+- Real account data for Insights, real video playback, style learning from a link, and posting trial reels. All four need outside services.
 
 - Auth and roles enforcement. Roles are displayed only.
 - Hosting and a backend. Data lives in the browser's localStorage.
