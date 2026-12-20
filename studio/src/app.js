@@ -366,7 +366,7 @@ function drawCmdk() {
 }
 function runCmd(i) { const c = commands($("#cmdk-q").value)[i]; if (!c) return; closeModal(); c.run(); }
 
-function applyScheme(id) { S.scheme = B.themes.some((x) => x.id === id) ? id : B.defaultTheme; document.documentElement.dataset.scheme = S.scheme; document.documentElement.toggleAttribute("data-glass", !!B.themes.find((x) => x.id === S.scheme)?.glass); document.documentElement.style.removeProperty("--action"); document.documentElement.style.removeProperty("--sky"); }
+function applyScheme(id) { S.scheme = B.themes.some((x) => x.id === id) ? id : B.defaultTheme; document.documentElement.dataset.scheme = S.scheme; const th = B.themes.find((x) => x.id === S.scheme); document.documentElement.toggleAttribute("data-glass", !!th?.glass); document.documentElement.dataset.style = th?.style ?? ""; document.documentElement.style.removeProperty("--action"); document.documentElement.style.removeProperty("--sky"); }
 function applyTheme() { applyScheme(S.scheme); const dark = S.theme ? S.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = dark ? "dark" : "light"; }
 
 function csv() { const rows = [["Name", "Email", "Phone", "Stage", "Source", "Tags"], ...S.contacts.map((c) => [fullName(c), email(c), c.phone, stageOf(c.id).name, c.source, c.tags.join("; ")])]; return rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n"); }

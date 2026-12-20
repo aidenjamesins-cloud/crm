@@ -59,12 +59,11 @@ def tokens(b):
                       "action": th["action"], "action-h": th["actionHover"]},
             "dark": {**dark, "sky": f"color-mix(in srgb, {th['sky']} 22%, {d['bg']})", "action": th["action"], "action-h": th["actionHover"]},
         }
-        if th.get("glass"):
+        light_map = {"surface": "surface", "nav": "glass", "edge": "edge", "backdrop": "backdrop", "sheet": "sheet", "muted": "muted", "line": "line", "lineStrong": "line-strong", "mesh": "mesh"}
+        themes[th["id"]]["light"].update({v: th[k] for k, v in light_map.items() if k in th})
+        if "dark" in th:
             td = th["dark"]
-            themes[th["id"]]["light"].update({"surface": th["surface"], "glass": th["nav"], "edge": th["edge"], "backdrop": th["backdrop"]})
-            if "muted" in th:
-                themes[th["id"]]["light"]["muted"] = th["muted"]
-            themes[th["id"]]["dark"].update({k: td[k] for k in ("bg", "surface", "sky", "ink", "edge", "backdrop")}, glass=td["nav"])
+            themes[th["id"]]["dark"].update({light_map.get(k, k): v for k, v in td.items() if k != "nav"}, **({"glass": td["nav"]} if "nav" in td else {}))
     return {"common": common, "light": light, "dark": dark, "themes": themes}
 
 
@@ -93,7 +92,7 @@ def main():
     html = (ROOT / "src" / "index.html").read_text()
     for key, val in {
         "{{title}}": b["name"],
-        "{{desc}}": f"{b['spoken']}, a rebrandable CRM and content dashboard with sample data. Drag-and-drop pipeline, contacts, tasks, intake forms, reports and a content studio, on a bright red glass interface with a short gear intro.",
+        "{{desc}}": f"{b['spoken']}, a rebrandable CRM and content dashboard with sample data. Drag-and-drop pipeline, contacts, tasks, intake forms, reports and a content studio, on frosted glass over blurred red and black forms with a short gear intro.",
         "{{css}}": face + tokens_css + (ROOT / "src" / "app.css").read_text(),
         "{{brand}}": js_json(b),
         "{{data}}": js_json(data),
