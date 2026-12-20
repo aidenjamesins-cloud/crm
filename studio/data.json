@@ -1,0 +1,76 @@
+{
+  "_note": "Sample records shaped like the crm Prisma models (User, Company, Contact, Deal, Activity, FormSubmission). Day values are offsets from today, so the sample never looks stale.",
+  "users": [
+    { "id": "u1", "name": "Jordan Ellis", "role": "Owner" },
+    { "id": "u2", "name": "Sam Rivera", "role": "Manager" },
+    { "id": "u3", "name": "Alex Chen", "role": "Staff" }
+  ],
+  "companies": [
+    { "id": "co1", "name": "Bayside Dental" },
+    { "id": "co2", "name": "Gulf Coast Fitness" },
+    { "id": "co3", "name": "Pinewood Realty" },
+    { "id": "co4", "name": "Harbor Street Cafe" }
+  ],
+  "contacts": [
+    { "id": "c1", "first": "Taylor", "last": "Morgan", "phone": "(727) 555-0142", "companyId": "co1", "title": "Practice manager", "source": "Website form", "tags": ["New"], "ownerId": "u1", "created": -2, "replyHours": 1.5 },
+    { "id": "c2", "first": "Casey", "last": "Brooks", "phone": "(727) 555-0187", "companyId": "co2", "title": "Owner", "source": "Referral", "tags": ["VIP"], "ownerId": "u2", "created": -9, "replyHours": 0.5 },
+    { "id": "c3", "first": "Riley", "last": "Patel", "phone": "(727) 555-0119", "companyId": null, "title": "", "source": "Instagram", "tags": ["Needs reply"], "ownerId": "u3", "created": -1, "replyHours": 6 },
+    { "id": "c4", "first": "Morgan", "last": "Hayes", "phone": "(727) 555-0163", "companyId": "co3", "title": "Broker", "source": "Google search", "tags": [], "ownerId": "u1", "created": -15, "replyHours": 2 },
+    { "id": "c5", "first": "Jamie", "last": "Nguyen", "phone": "(727) 555-0108", "companyId": "co4", "title": "Co-owner", "source": "Walk-in", "tags": ["Returning"], "ownerId": "u2", "created": -22, "replyHours": 3 },
+    { "id": "c6", "first": "Avery", "last": "Lopez", "phone": "(727) 555-0174", "companyId": null, "title": "", "source": "Website form", "tags": ["New"], "ownerId": "u3", "created": -3, "replyHours": 4.5 },
+    { "id": "c7", "first": "Drew", "last": "Carter", "phone": "(727) 555-0135", "companyId": "co2", "title": "Head coach", "source": "Referral", "tags": [], "ownerId": "u1", "created": -30, "replyHours": 1 },
+    { "id": "c8", "first": "Quinn", "last": "Foster", "phone": "(727) 555-0191", "companyId": null, "title": "", "source": "Instagram", "tags": ["Paused"], "ownerId": "u2", "created": -41, "replyHours": 8 },
+    { "id": "c9", "first": "Reese", "last": "Kim", "phone": "(727) 555-0126", "companyId": "co1", "title": "Dentist", "source": "Google search", "tags": ["VIP"], "ownerId": "u1", "created": -55, "replyHours": 2.5 },
+    { "id": "c10", "first": "Skyler", "last": "Diaz", "phone": "(727) 555-0158", "companyId": null, "title": "", "source": "Website form", "tags": ["Needs reply"], "ownerId": "u3", "created": 0, "replyHours": 0 },
+    { "id": "c11", "first": "Parker", "last": "Reed", "phone": "(727) 555-0112", "companyId": "co3", "title": "Agent", "source": "Referral", "tags": ["Returning"], "ownerId": "u2", "created": -64, "replyHours": 1 },
+    { "id": "c12", "first": "Emerson", "last": "Wade", "phone": "(727) 555-0149", "companyId": null, "title": "", "source": "Walk-in", "tags": [], "ownerId": "u1", "created": -12, "replyHours": 5 }
+  ],
+  "deals": [
+    { "id": "d1", "contactId": "c1", "service": "Discovery call", "stage": "requested", "amount": 0, "date": 2 },
+    { "id": "d2", "contactId": "c2", "service": "Monthly plan", "stage": "plan", "amount": 1200, "date": 5 },
+    { "id": "d3", "contactId": "c3", "service": "Discovery call", "stage": "requested", "amount": 0, "date": 1 },
+    { "id": "d4", "contactId": "c4", "service": "Starter project", "stage": "in_progress", "amount": 2400, "date": 9 },
+    { "id": "d5", "contactId": "c5", "service": "Monthly plan", "stage": "active", "amount": 900, "date": -6 },
+    { "id": "d6", "contactId": "c6", "service": "Starter project", "stage": "scheduled", "amount": 1800, "date": 3 },
+    { "id": "d7", "contactId": "c7", "service": "Monthly plan", "stage": "active", "amount": 1500, "date": -14 },
+    { "id": "d8", "contactId": "c8", "service": "Starter project", "stage": "review", "amount": 2000, "date": 7 },
+    { "id": "d9", "contactId": "c9", "service": "Monthly plan", "stage": "active", "amount": 1200, "date": -28 },
+    { "id": "d10", "contactId": "c10", "service": "Discovery call", "stage": "requested", "amount": 0, "date": 1 },
+    { "id": "d11", "contactId": "c11", "service": "Monthly plan", "stage": "active", "amount": 900, "date": -40 },
+    { "id": "d12", "contactId": "c12", "service": "Starter project", "stage": "scheduled", "amount": 1600, "date": 4 }
+  ],
+  "activities": [
+    { "contactId": "c10", "type": "FORM", "text": "Submitted the website form", "day": 0 },
+    { "contactId": "c3", "type": "EMAIL", "text": "Asked about availability next week", "day": -1 },
+    { "contactId": "c2", "type": "STAGE_CHANGE", "text": "Moved to Plan", "day": -1 },
+    { "contactId": "c1", "type": "CALL", "text": "Intro call, 12 minutes", "day": -2 },
+    { "contactId": "c4", "type": "NOTE", "text": "Wants the first draft before the 15th", "day": -3 },
+    { "contactId": "c6", "type": "MEETING", "text": "Kickoff booked for Thursday 10am", "day": -3 },
+    { "contactId": "c8", "type": "STAGE_CHANGE", "text": "Moved to Review", "day": -4 },
+    { "contactId": "c5", "type": "CALL", "text": "Monthly check-in, all on track", "day": -6 }
+  ],
+  "tasks": [
+    { "id": "t1", "title": "Call back about availability", "contactId": "c3", "due": 0, "done": false, "ownerId": "u3" },
+    { "id": "t2", "title": "Reply to new form request", "contactId": "c10", "due": 0, "done": false, "ownerId": "u1" },
+    { "id": "t3", "title": "Send kickoff agenda", "contactId": "c6", "due": 1, "done": false, "ownerId": "u3" },
+    { "id": "t4", "title": "Draft plan summary", "contactId": "c2", "due": 2, "done": false, "ownerId": "u2" },
+    { "id": "t5", "title": "Review first draft", "contactId": "c4", "due": 3, "done": false, "ownerId": "u1" },
+    { "id": "t6", "title": "Monthly check-in", "contactId": "c7", "due": 5, "done": false, "ownerId": "u1" },
+    { "id": "t7", "title": "Confirm start date", "contactId": "c12", "due": -1, "done": true, "ownerId": "u2" }
+  ],
+  "notes": [
+    { "contactId": "c4", "text": "Prefers email over calls. Decision by end of month.", "day": -3 },
+    { "contactId": "c2", "text": "Referred by Drew Carter. Wants weekly updates.", "day": -8 }
+  ],
+  "files": [
+    { "contactId": "c4", "name": "brief-v2.pdf", "size": "214 KB", "day": -3 },
+    { "contactId": "c2", "name": "plan-outline.pdf", "size": "88 KB", "day": -1 }
+  ],
+  "formFields": [
+    { "key": "name", "label": "Full name", "placeholder": "Jordan Ellis", "on": true, "required": true },
+    { "key": "email", "label": "Email", "placeholder": "youremail@gmail.com", "on": true, "required": true },
+    { "key": "phone", "label": "Phone", "placeholder": "(727) 555-0142", "on": true, "required": false },
+    { "key": "service", "label": "What do you need?", "placeholder": "Discovery call", "on": true, "required": false },
+    { "key": "message", "label": "Anything we should know?", "placeholder": "Looking to start next month.", "on": false, "required": false }
+  ]
+}
